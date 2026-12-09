@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
         <div className="flex max-w-md flex-col gap-3">
-          <h1 className="text-lg font-semibold">MattPU2 hit an error</h1>
+          <h1 className="text-lg font-semibold">BatPU-2 Web hit an error</h1>
           <p className="text-sm text-muted-foreground">
             Your programs are saved in this browser. Reload to carry on; if it happens again, the details below say where.
           </p>

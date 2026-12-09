@@ -14,11 +14,11 @@ const AboutPage = lazy(() => import('@/pages/About').then((m) => ({ default: m.A
 const NotFoundPage = lazy(() => import('@/pages/NotFound').then((m) => ({ default: m.NotFoundPage })))
 
 const TITLES: Record<string, string> = {
-  '/': 'MattPU2',
-  '/reference': 'Reference · MattPU2',
-  '/minecraft': 'Run it in Minecraft · MattPU2',
-  '/about': 'About · MattPU2',
-  'not-found': 'Page not found · MattPU2',
+  '/': 'BatPU-2 Web',
+  '/reference': 'Reference · BatPU-2 Web',
+  '/minecraft': 'Run it in Minecraft · BatPU-2 Web',
+  '/about': 'About · BatPU-2 Web',
+  'not-found': 'Page not found · BatPU-2 Web',
 }
 
 let started = false
@@ -45,7 +45,7 @@ export default function App() {
   const route = useRoute()
   useEffect(start, [])
   useEffect(() => {
-    document.title = TITLES[route] ?? 'MattPU2'
+    document.title = TITLES[route] ?? 'BatPU-2 Web'
   }, [route])
   return (
     <TooltipProvider delay={400}>

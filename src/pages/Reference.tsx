@@ -59,7 +59,7 @@ export function SiteFooter() {
           by AdoHTQ
         </span>
         <a className="underline underline-offset-2 hover:text-foreground" href="/about">
-          About MattPU2
+          About BatPU-2 Web
         </a>
       </div>
     </footer>
@@ -195,7 +195,7 @@ export function ReferencePage() {
           <li>16 eight-bit registers, r0 to r15. r0 always reads 0.</li>
           <li>Instruction memory: 1024 words; the program counter is 10 bits and wraps from 1023 to 0. Unused words are NOPs.</li>
           <li>Data memory: 256 addresses. 0–239 are RAM, 240–255 are the ports below. Addresses wrap at 256.</li>
-          <li>The call stack holds 16 return addresses. A 17th CAL drops the oldest; RET on an empty stack goes to 0. MattPU2 pauses on both so you can see why.</li>
+          <li>The call stack holds 16 return addresses. A 17th CAL drops the oldest; RET on an empty stack goes to 0. BatPU-2 Web pauses on both so you can see why.</li>
           <li>HLT stops the program. Run after a halt starts again from the beginning.</li>
         </ul>
       </section>

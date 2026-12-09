@@ -6,11 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Write, run and debug programs for mattbatwings' BatPU-2 redstone CPU in the browser, and export them as WorldEdit schematics." />
-    <title>MattPU2</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BatPU-2 Web" />
+    <meta property="og:title" content="BatPU-2 Web" />
+    <meta property="og:description" content="An editor and emulator for mattbatwings' BatPU-2 redstone CPU that runs in the browser." />
+    <meta property="og:url" content="https://batpu2.zsrobinson.com/" />
+    <meta name="twitter:card" content="summary" />
+    <title>BatPU-2 Web</title>
     <script>
       // Apply the saved theme before the first paint.
       try {
-        var s = JSON.parse(localStorage.getItem('mattpu2.settings.v1') || '{}')
+        var s = JSON.parse(localStorage.getItem('batpu2.settings.v1') || '{}')
         var t = s.theme || 'system'
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark')

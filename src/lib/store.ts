@@ -42,9 +42,9 @@ const DEFAULT_SETTINGS: Settings = {
   rngSeed: null,
 }
 
-const PROGRAMS_KEY = 'mattpu2.programs.v1'
-const CURRENT_KEY = 'mattpu2.current.v1'
-const SETTINGS_KEY = 'mattpu2.settings.v1'
+const PROGRAMS_KEY = 'batpu2.programs.v1'
+const CURRENT_KEY = 'batpu2.current.v1'
+const SETTINGS_KEY = 'batpu2.settings.v1'
 
 function readJson<T>(key: string): T | null {
   try {

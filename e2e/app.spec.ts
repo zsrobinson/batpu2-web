@@ -35,12 +35,12 @@ test('stops on a breakpoint at the right line', async ({ page }) => {
   await expect(status(page)).toHaveAttribute('data-status', 'breakpoint')
   await expect(page.getByTestId('pc')).toContainText('2')
   await expect(page.locator('.cm-exec')).toHaveText('CMP r1 r2')
-  const r1 = await page.evaluate(() => (globalThis as any).__mattpu2.machine.regs[1])
+  const r1 = await page.evaluate(() => (globalThis as any).__batpu2.machine.regs[1])
   expect(r1).toBe(1)
   // Resume stops on the same line one loop later.
   await page.getByTestId('run').click()
   await expect(status(page)).toHaveAttribute('data-status', 'breakpoint')
-  expect(await page.evaluate(() => (globalThis as any).__mattpu2.machine.regs[1])).toBe(2)
+  expect(await page.evaluate(() => (globalThis as any).__batpu2.machine.regs[1])).toBe(2)
 })
 
 test('controller keys reach port 255 when the editor is not focused', async ({ page }) => {
@@ -52,7 +52,7 @@ test('controller keys reach port 255 when the editor is not focused', async ({ p
   await page.locator('.cm-content').click()
   await page.keyboard.down('w')
   await page.waitForTimeout(200)
-  expect(await page.evaluate(() => (globalThis as any).__mattpu2.machine.controller)).toBe(0)
+  expect(await page.evaluate(() => (globalThis as any).__batpu2.machine.controller)).toBe(0)
   await page.keyboard.up('w')
   await page.keyboard.press('ControlOrMeta+z')
   await leaveEditor(page)
@@ -169,13 +169,13 @@ test('deep links and refreshes open each page', async ({ page }) => {
   for (const [path, heading] of [
     ['/reference', 'BatPU-2 reference'],
     ['/minecraft', 'Run it in Minecraft'],
-    ['/about', 'About MattPU2'],
+    ['/about', 'About BatPU-2 Web'],
   ]) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
-    await expect(page).toHaveTitle(/MattPU2/)
+    await expect(page).toHaveTitle(/BatPU-2 Web/)
   }
 })
 
@@ -183,7 +183,7 @@ test('an unknown path shows a not-found page', async ({ page }) => {
   await page.goto('/no/such/page')
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
   await expect(page.getByTestId('not-found')).toContainText('/no/such/page')
-  await expect(page).toHaveTitle('Page not found · MattPU2')
+  await expect(page).toHaveTitle('Page not found · BatPU-2 Web')
   await page.getByRole('link', { name: 'Open the editor' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('.cm-content')).toBeVisible()

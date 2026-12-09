@@ -1,4 +1,4 @@
-// Differential tests: MattPU2's assembler against mattbatwings' assembler.py
+// Differential tests: BatPU-2 Web's assembler against mattbatwings' assembler.py
 // and the .mc files in his repo (cloned at test time).
 
 import { readFileSync } from 'node:fs'
