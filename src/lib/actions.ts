@@ -16,7 +16,7 @@ import { type Program, currentProgram, useApp } from './store'
 export const UPSTREAM_EXAMPLES: { file: string; name: string; note: string; speed: number }[] = [
   { file: 'helloworld', name: 'Hello world', note: 'Writes HELLOWORLD', speed: 1000 },
   { file: 'dvd', name: 'DVD logo', note: 'A bouncing logo', speed: 20_000 },
-  { file: 'gol', name: 'Game of Life', note: 'Conway’s Life', speed: 100_000 },
+  { file: 'gol', name: 'Game of Life', note: 'Conway’s Life', speed: 50_000 },
   { file: 'maze', name: 'Maze', note: 'Generates a maze', speed: 10_000 },
   { file: 'tetris', name: 'Tetris', note: 'by Eithanz', speed: 1500 },
   { file: '2048', name: '2048', note: 'Slide the tiles', speed: 20_000 },
@@ -207,8 +207,13 @@ export function pickFiles() {
   input.click()
 }
 
-export async function openUpstreamExample(file: string, name: string, speed: number) {
-  const id = toast.loading(`Fetching ${file}.as from mattbatwings/BatPU-2`)
+/** Fetches one of mattbatwings' programs and opens it. Returns false on failure. */
+export async function openUpstreamExample(
+  example: (typeof UPSTREAM_EXAMPLES)[number],
+  options: { quiet?: boolean } = {},
+): Promise<boolean> {
+  const { file, name, speed } = example
+  const id = options.quiet ? undefined : toast.loading(`Fetching ${file}.as from mattbatwings/BatPU-2`)
   try {
     const res = await fetch(`${RAW}/${file}.as`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -218,19 +223,27 @@ export async function openUpstreamExample(file: string, name: string, speed: num
     if (existing) state.openProgram(existing.id)
     else state.createProgram(`${name} (mattbatwings)`, text)
     state.setSettings({ speed })
-    toast.success(`Opened ${name}`, { id, duration: 1800 })
+    if (id !== undefined) toast.success(`Opened ${name}`, { id, duration: 1800 })
+    emulator.unload()
     assembleAndLoad({ quiet: true })
+    return true
   } catch (e) {
-    toast.error(`Couldn’t fetch ${file}.as`, { id, description: e instanceof Error ? e.message : String(e) })
+    toast.error(`Couldn’t fetch ${file}.as from GitHub`, { id, description: e instanceof Error ? e.message : String(e) })
+    return false
   }
 }
 
-export function openExample(name: string, source: string, speed?: number) {
-  const state = useApp.getState()
-  if (speed !== undefined) state.setSettings({ speed })
-  const existing = state.programs.find((p) => p.source === source)
-  if (existing) state.openProgram(existing.id)
-  else state.createProgram(name, source)
+/**
+ * A first visit: opens mattbatwings' Hello world from GitHub, or an empty
+ * program if it can't be fetched.
+ */
+export async function openFirstProgram() {
+  const ok = await openUpstreamExample(UPSTREAM_EXAMPLES[0], { quiet: true })
+  if (ok) return
+  useApp.getState().createProgram('Untitled', '// A new BatPU-2 program\n')
+  toast.error('Couldn’t load the Hello world example', {
+    description: 'Opened an empty program instead. Examples load from GitHub when you’re online.',
+  })
   assembleAndLoad({ quiet: true })
 }
 

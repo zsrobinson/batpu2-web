@@ -36,7 +36,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { EXAMPLES } from '@/examples'
 import {
   UPSTREAM_EXAMPLES,
   assembleAndLoad,
@@ -45,7 +44,6 @@ import {
   downloadSchem,
   downloadSource,
   newProgram,
-  openExample,
   openUpstreamExample,
   pickFiles,
 } from '@/lib/actions'
@@ -130,19 +128,12 @@ export function ProgramMenu() {
                 <Sparkles /> Examples
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-72">
-                {EXAMPLES.map((ex) => (
-                  <DropdownMenuItem key={ex.id} onClick={() => openExample(ex.name, ex.source, ex.speed)} className="flex-col items-start gap-0">
-                    <span>{ex.name}</span>
-                    <span className="text-xs text-muted-foreground">{ex.description}</span>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     From mattbatwings/BatPU-2, fetched from GitHub
                   </DropdownMenuLabel>
                   {UPSTREAM_EXAMPLES.map((ex) => (
-                    <DropdownMenuItem key={ex.file} onClick={() => void openUpstreamExample(ex.file, ex.name, ex.speed)}>
+                    <DropdownMenuItem key={ex.file} onClick={() => void openUpstreamExample(ex)}>
                       {ex.name}
                       <DropdownMenuShortcut className="tracking-normal">{ex.note}</DropdownMenuShortcut>
                     </DropdownMenuItem>

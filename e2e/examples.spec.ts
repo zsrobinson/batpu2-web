@@ -1,7 +1,7 @@
-// Every example, opened from the menu and run at its suggested speed: no
-// fault, no page or console error, and the devices change where the program
-// draws. Interactive programs must react to the controller. Runs in Chromium
-// only (it fetches mattbatwings' programs from GitHub).
+// Every example (mattbatwings' programs, fetched from GitHub), opened from the
+// menu and run at its suggested speed: no fault, no page or console error, and
+// the devices change where the program draws. Interactive programs must react
+// to the controller. Runs in Chromium only.
 
 import { type Page, expect, test } from '@playwright/test'
 
@@ -10,26 +10,18 @@ interface Case {
   /** Draws without input (screen, characters or number). */
   draws: boolean
   interactive: boolean
-  upstream?: boolean
 }
 
 const CASES: Case[] = [
   { menu: 'Hello world', draws: true, interactive: false },
-  { menu: 'Counter', draws: true, interactive: true },
-  { menu: 'Shapes', draws: true, interactive: false },
-  { menu: 'Bounce', draws: true, interactive: false },
-  { menu: 'Snake', draws: true, interactive: true },
-  { menu: 'Game of Life', draws: true, interactive: true },
-  { menu: 'Pong', draws: true, interactive: true },
-  { menu: 'Hello world', draws: true, interactive: false, upstream: true },
-  { menu: 'DVD logo', draws: true, interactive: false, upstream: true },
-  { menu: 'Game of Life', draws: true, interactive: false, upstream: true },
-  { menu: 'Maze', draws: true, interactive: false, upstream: true },
-  { menu: 'Tetris', draws: true, interactive: true, upstream: true },
-  { menu: '2048', draws: true, interactive: true, upstream: true },
-  { menu: 'Minesweeper', draws: true, interactive: true, upstream: true },
-  { menu: 'Connect 4', draws: true, interactive: true, upstream: true },
-  { menu: 'Calculator', draws: false, interactive: true, upstream: true },
+  { menu: 'DVD logo', draws: true, interactive: false },
+  { menu: 'Game of Life', draws: true, interactive: false },
+  { menu: 'Maze', draws: true, interactive: false },
+  { menu: 'Tetris', draws: true, interactive: true },
+  { menu: '2048', draws: true, interactive: true },
+  { menu: 'Minesweeper', draws: true, interactive: true },
+  { menu: 'Connect 4', draws: true, interactive: true },
+  { menu: 'Calculator', draws: false, interactive: true },
 ]
 
 /** A fingerprint of everything a program can show or keep. */
@@ -83,7 +75,7 @@ const reactingButtons = (page: Page) =>
   })
 
 for (const c of CASES) {
-  test(`${c.upstream ? 'mattbatwings: ' : ''}${c.menu} runs${c.interactive ? ' and reacts to the controller' : ''}`, async ({ page }, info) => {
+  test(`${c.menu} runs${c.interactive ? ' and reacts to the controller' : ''}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'Chromium only')
     test.setTimeout(90_000)
     const problems: string[] = []
@@ -99,9 +91,9 @@ for (const c of CASES) {
     const submenu = page.getByRole('menu').filter({ hasText: 'From mattbatwings' })
     await expect(submenu).toBeVisible()
     const items = submenu.getByRole('menuitem', { name: new RegExp(`^${c.menu}`) })
-    await expect(items).toHaveCount(c.menu === 'Hello world' || c.menu === 'Game of Life' ? 2 : 1)
-    await (c.upstream ? items.last() : items.first()).click()
-    await expect(page.getByTestId('program-menu')).toContainText(c.upstream ? `${c.menu} (mattbatwings)` : c.menu)
+    await expect(items).toHaveCount(1)
+    await items.click()
+    await expect(page.getByTestId('program-menu')).toContainText(`${c.menu} (mattbatwings)`)
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready')
     const lint = await page.evaluate(() => (globalThis as any).__mattpu2.program.words.length)
     expect(lint).toBeGreaterThan(0)

@@ -2,8 +2,7 @@ import { AlertTriangle, CircleX, FileUp, Info, Play } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { Controller } from '@/components/devices/Controller'
-import { CharDisplay, NumberDisplay } from '@/components/devices/Displays'
-import { Screen } from '@/components/devices/Screen'
+import { IoFace } from '@/components/devices/IoFace'
 import { ProgramMenu } from '@/components/ProgramMenu'
 import { CpuPanel, PortLogPanel, RamPanel, StackPanel } from '@/components/state/StatePanels'
 import { RunControls, SettingsPopover, SpeedControl, StatusPill, formatSpeed } from '@/components/Toolbar'
@@ -13,8 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { AssembleResult, Diagnostic } from '@/core/assembler'
 import type { EditorHandle } from '@/editor/Editor'
 import type { ExecKind } from '@/editor/extensions'
-import { EXAMPLES } from '@/examples'
-import { assembleAndLoad, isStale, openExample, openFiles, pickFiles, syncBreakpoints } from '@/lib/actions'
+import { UPSTREAM_EXAMPLES, assembleAndLoad, isStale, openFiles, openUpstreamExample, pickFiles, syncBreakpoints } from '@/lib/actions'
 import { emulator } from '@/lib/emulator'
 import { useEmulator, useEmulatorThrottled, useMediaQuery } from '@/lib/hooks'
 import { currentProgram, useApp } from '@/lib/store'
@@ -173,12 +171,8 @@ function DevicesPane({ phone = false }: { phone?: boolean }) {
         if (active?.closest('.cm-editor')) active.blur()
       }}
     >
-      <Screen style={style} className="min-h-0 flex-1" />
-      <div className={cn('grid shrink-0 gap-2', phone ? 'h-12 grid-cols-[1fr_auto]' : 'h-14 grid-cols-[1fr_auto]')}>
-        <CharDisplay />
-        <NumberDisplay className="w-24 md:w-28" />
-      </div>
-      <Controller className={cn('shrink-0', phone ? 'px-1 pt-1 pb-2' : 'px-2')} size={phone ? 'lg' : 'md'} />
+      <IoFace style={style} className="min-h-0 flex-1" />
+      <Controller className={cn('shrink-0', phone ? 'pb-1' : '')} size={phone ? 'lg' : 'md'} />
     </div>
   )
 }
@@ -201,11 +195,11 @@ function EmptyState() {
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
       <div className="flex flex-col gap-2">
         <h1 className="text-lg font-semibold">Write a program for BatPU-2</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">Start from an example, open a file, or drop an .as or .mc file anywhere on this page.</p>
+        <p className="max-w-sm text-sm text-muted-foreground">Open one of mattbatwings’ programs, open a file, or drop an .as or .mc file anywhere on this page.</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        {EXAMPLES.slice(0, 4).map((ex) => (
-          <Button key={ex.id} variant="outline" onClick={() => openExample(ex.name, ex.source, ex.speed)}>
+        {UPSTREAM_EXAMPLES.filter((ex) => ['helloworld', 'tetris', 'gol', 'dvd'].includes(ex.file)).map((ex) => (
+          <Button key={ex.file} variant="outline" onClick={() => void openUpstreamExample(ex)}>
             {ex.name}
           </Button>
         ))}

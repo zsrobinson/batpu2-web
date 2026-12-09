@@ -21,7 +21,7 @@ export function AboutPage() {
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>
             BatPU-2, its instruction set, assembler and schematic tools are by mattbatwings: <A href="https://github.com/mattbatwings/BatPU-2">github.com/mattbatwings/BatPU-2</A>.
-            His example programs are fetched from that repository when you open them, not copied here.
+            The example programs are his and his contributors’, fetched from that repository when you open them, not copied here. The device panel follows the layout of his build.
           </li>
           <li>
             The emulator’s behaviour follows Batpu2-VM by AdoHTQ: <A href="https://github.com/AdoHTQ/Batpu2-VM">github.com/AdoHTQ/Batpu2-VM</A> (MIT

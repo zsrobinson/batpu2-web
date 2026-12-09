@@ -2,8 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { useThemeEffect } from '@/components/AppHeader'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { EXAMPLES } from '@/examples'
-import { assembleAndLoad, importFromHash } from '@/lib/actions'
+import { assembleAndLoad, importFromHash, openFirstProgram } from '@/lib/actions'
 import { useRoute } from '@/lib/router'
 import { useApp } from '@/lib/store'
 import { IdePage } from '@/pages/Ide'
@@ -30,8 +29,7 @@ function start() {
   const shared = importFromHash()
   if (!shared) {
     if (state.programs.length === 0) {
-      const hello = EXAMPLES[0]
-      if (hello) state.createProgram(hello.name, hello.source)
+      void openFirstProgram()
     } else if (!state.programs.some((p) => p.id === state.currentId)) {
       state.openProgram(state.programs[0].id)
     }

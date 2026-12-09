@@ -23,7 +23,10 @@ It does what [Batpu2-VM](https://github.com/AdoHTQ/Batpu2-VM) by AdoHTQ does, wi
   - Programs are kept in the browser and autosaved
   - Open `.as` and `.mc` files with the picker or by dropping them anywhere (`.mc` files open as a disassembly)
   - Download `.as`, `.mc` and `.schem`, or share a link that carries the program in the URL
-- **Examples**: seven original demos (including Snake and Game of Life), plus mattbatwings' programs fetched from his repository when you open them
+- **Devices**: laid out like the I/O unit of the build in Minecraft
+  - The character display (3×5 lamps per character) and number display sit above the 32×32 screen, with an NES-style controller below
+  - Lamp colours are measured from footage of the real CPU and drawn by MattPU2 (no Minecraft textures); a flat style is in the run settings
+- **Examples**: mattbatwings' nine programs (Tetris, 2048, Game of Life and more), fetched from his repository when you open them, each at a speed that suits it. A first visit opens his Hello world.
 - **Pages**: an ISA reference, keyboard shortcuts, and a guide to running the program in Minecraft
 - **Layout**: an IDE layout on desktop and Code / Run / State tabs with a thumb-sized controller on phones, in light and dark
 
@@ -37,7 +40,7 @@ npm run dev          # http://localhost:5173
 npm run build        # typecheck and build to dist/
 npm run typecheck
 npm run lint
-npm run test:unit    # CPU, assembler, examples, share links
+npm run test:unit    # CPU, assembler, test programs (tests/fixtures), share links
 npm run test:diff    # differential tests (see below)
 npm run test:e2e     # Playwright on the built app: Chromium, Firefox, phone
 PLAYWRIGHT_BASE_URL=https://mattpu2.zsrobinson.com npm run test:e2e   # the same tests against a deployed site
@@ -52,7 +55,7 @@ npm run shots        # screenshots of every view (needs `npm run preview` on :41
 - **CPU**: compares the CPU with `tests/reference/batpu_vm_ref.py`, an independent interpreter transcribed from Batpu2-VM's `Main.cs` and `Display.cs`, after every instruction. It runs random programs and mattbatwings' programs with scripted controller input and a fixed random stream.
 - **Schematic**: installs `mcschematic` in a temp venv, builds schematics with `schematic.py`, and compares the decoded NBT block by block.
 
-`e2e/examples.spec.ts` opens every example, including mattbatwings' programs fetched from GitHub, and runs each at its suggested speed. It checks that nothing faults or logs an error and that the devices change. Interactive programs must read real key presses from port 255, and a deterministic replay must show that holding a button changes what the program does.
+`e2e/examples.spec.ts` opens every example (mattbatwings' programs, fetched from GitHub) and runs each at its suggested speed. It checks that nothing faults or logs an error and that the devices change. Interactive programs must read real key presses from port 255, and a deterministic replay must show that holding a button changes what the program does.
 
 The clone and venv are cached in `$TMPDIR/mattpu2-test-cache` (or `MATTPU2_TEST_CACHE`).
 
