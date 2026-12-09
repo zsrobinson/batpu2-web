@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 
-export type Route = '/' | '/reference' | '/minecraft' | '/about'
+export type Route = '/' | '/reference' | '/minecraft' | '/about' | 'not-found'
 export const ROUTES: Route[] = ['/', '/reference', '/minecraft', '/about']
 
 const listeners = new Set<() => void>()
@@ -13,7 +13,8 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', notify)
 
 function current(): Route {
   const p = location.pathname.replace(/\/+$/, '') || '/'
-  return (ROUTES as string[]).includes(p) ? (p as Route) : '/'
+  if (p === '/index.html') return '/'
+  return (ROUTES as string[]).includes(p) ? (p as Route) : 'not-found'
 }
 
 export function useRoute(): Route {

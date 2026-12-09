@@ -1,8 +1,10 @@
-// The on-screen controller. Multi-touch: each finger presses whatever button
-// it is over, and can slide between buttons (a thumb rolling across the
-// D-pad). Buttons light up while held from the keyboard or a touch.
+// The on-screen controller, styled after BatPU-2's NES-style controller in
+// the Minecraft build: a light gray body, a dark face, a D-pad, Select and
+// Start, and B and A on a light panel. Multi-touch: each finger presses
+// whatever button it is over and can slide between buttons (a thumb rolling
+// across the D-pad). Buttons light up in the lamp colour while held from the
+// keyboard or a touch.
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 import { CONTROLLER } from '@/core/isa'
 import { emulator } from '@/lib/emulator'
@@ -15,15 +17,17 @@ function keysHint(id: string) {
   return BIT[id].keys.join(' / ')
 }
 
+/** Lit like a lamp while pressed. */
+const PRESSED = 'bg-[#f8d5a2] text-[#3a1d06] shadow-[0_0_14px_-2px_#f8d5a2]'
+
 interface PadButtonProps {
   id: string
   pressed: boolean
   className?: string
-  children: React.ReactNode
-  shape?: 'dpad' | 'round' | 'pill'
+  children?: React.ReactNode
 }
 
-function PadButton({ id, pressed, className, children, shape = 'round' }: PadButtonProps) {
+function PadButton({ id, pressed, className, children }: PadButtonProps) {
   const b = BIT[id]
   return (
     <button
@@ -31,16 +35,12 @@ function PadButton({ id, pressed, className, children, shape = 'round' }: PadBut
       data-bit={b.bit}
       aria-label={`${b.label} (${keysHint(id)})`}
       aria-pressed={pressed}
-      title={`${b.label} — ${keysHint(id)}`}
+      title={`${b.label}: ${keysHint(id)}`}
       className={cn(
-        'flex touch-none items-center justify-center font-medium select-none outline-none transition-[background-color,box-shadow,transform] duration-75',
-        'focus-visible:ring-3 focus-visible:ring-ring/40',
-        shape === 'dpad' && 'bg-secondary text-secondary-foreground',
-        shape === 'round' && 'rounded-full bg-secondary text-secondary-foreground',
-        shape === 'pill' && 'rounded-full bg-secondary px-3 text-xs text-secondary-foreground',
-        pressed &&
-          'bg-lamp-on text-[#2b1a05] shadow-[0_0_0_1px_rgb(0_0_0/0.1),0_0_18px_-2px_var(--lamp-on)] translate-y-px',
+        'flex touch-none items-center justify-center select-none outline-none transition-[background-color,box-shadow] duration-75',
+        'focus-visible:ring-3 focus-visible:ring-[#f2c48c]/70',
         className,
+        pressed && PRESSED,
       )}
       onKeyDown={(e) => {
         if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
@@ -60,6 +60,16 @@ function PadButton({ id, pressed, className, children, shape = 'round' }: PadBut
     >
       {children}
     </button>
+  )
+}
+
+/** A D-pad arm's arrow. */
+function Arrow({ dir }: { dir: 'up' | 'down' | 'left' | 'right' }) {
+  const rot = { up: 0, right: 90, down: 180, left: 270 }[dir]
+  return (
+    <svg viewBox="0 0 10 10" className="size-[38%]" style={{ transform: `rotate(${rot}deg)` }} aria-hidden="true">
+      <path d="M5 2 L8.5 7.5 H1.5 Z" fill="currentColor" />
+    </svg>
   )
 }
 
@@ -92,17 +102,14 @@ export function Controller({ className, size = 'md' }: { className?: string; siz
   const onPointerEnd = (e: React.PointerEvent) => emulator.setTouch(e.pointerId, 0)
 
   const lg = size === 'lg'
-  const d = 'size-full'
-  const ab = lg ? 'size-16 text-lg' : 'size-11'
+  const cell = lg ? 'grid-cols-[repeat(3,2.75rem)] grid-rows-[repeat(3,2.75rem)]' : 'grid-cols-[repeat(3,2.25rem)] grid-rows-[repeat(3,2.25rem)]'
+  const arm = 'bg-[#161616] text-[#6e6e6e]'
+  const round = lg ? 'size-11' : 'size-10'
 
   return (
     <div
       ref={root}
-      className={cn(
-        'touch-none select-none',
-        lg ? 'grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-3' : 'flex items-center justify-between gap-4',
-        className,
-      )}
+      className={cn('flex touch-none justify-center select-none', className)}
       onPointerDown={onPointer}
       onPointerMove={onPointer}
       onPointerUp={onPointerEnd}
@@ -113,55 +120,50 @@ export function Controller({ className, size = 'md' }: { className?: string; siz
       aria-label="Controller"
       data-testid="controller"
     >
-      <div
-        className={cn(
-          'grid shrink-0 gap-0.5',
-          lg ? 'grid-cols-[repeat(3,3.25rem)] grid-rows-[repeat(3,3.25rem)]' : 'grid-cols-[repeat(3,2.5rem)] grid-rows-[repeat(3,2.5rem)]',
-        )}
-      >
-        <span />
-        <PadButton id="up" pressed={is('up')} shape="dpad" className={cn(d, 'rounded-t-xl')}>
-          <ChevronUp />
-        </PadButton>
-        <span />
-        <PadButton id="left" pressed={is('left')} shape="dpad" className={cn(d, 'rounded-l-xl')}>
-          <ChevronLeft />
-        </PadButton>
-        <span className={cn(d, 'bg-secondary')} />
-        <PadButton id="right" pressed={is('right')} shape="dpad" className={cn(d, 'rounded-r-xl')}>
-          <ChevronRight />
-        </PadButton>
-        <span />
-        <PadButton id="down" pressed={is('down')} shape="dpad" className={cn(d, 'rounded-b-xl')}>
-          <ChevronDown />
-        </PadButton>
-        <span />
-      </div>
-      <div
-        className={cn(
-          'flex min-w-0 items-center gap-2',
-          lg ? 'col-span-3 row-start-2 justify-center gap-4' : 'flex-col self-end pb-1',
-        )}
-      >
-        <div className="flex gap-2">
-          <PadButton id="select" pressed={is('select')} shape="pill" className={lg ? 'h-8' : 'h-7'}>
-            Select
-          </PadButton>
-          <PadButton id="start" pressed={is('start')} shape="pill" className={lg ? 'h-8' : 'h-7'}>
-            Start
-          </PadButton>
+      <div className="w-full max-w-[26rem] rounded-[14px] bg-[#c9c9c9] p-2 shadow-[inset_0_-3px_0_rgb(0_0_0/0.15),0_10px_24px_-14px_rgb(0_0_0/0.6)]">
+        <div className="flex items-center justify-between gap-1.5 rounded-[8px] bg-[#2b2b2b] px-2.5 py-3 sm:gap-2 sm:px-4">
+          <div className={cn('grid shrink-0', cell)}>
+            <span />
+            <PadButton id="up" pressed={is('up')} className={cn(arm, 'rounded-t-[4px]')}>
+              <Arrow dir="up" />
+            </PadButton>
+            <span />
+            <PadButton id="left" pressed={is('left')} className={cn(arm, 'rounded-l-[4px]')}>
+              <Arrow dir="left" />
+            </PadButton>
+            <span className="bg-[#161616]" />
+            <PadButton id="right" pressed={is('right')} className={cn(arm, 'rounded-r-[4px]')}>
+              <Arrow dir="right" />
+            </PadButton>
+            <span />
+            <PadButton id="down" pressed={is('down')} className={cn(arm, 'rounded-b-[4px]')}>
+              <Arrow dir="down" />
+            </PadButton>
+            <span />
+          </div>
+          <div className="flex min-w-0 flex-col items-center gap-1.5 self-end pb-2">
+            <div className="flex gap-2 text-[9px] font-semibold text-[#b9b9b9]">
+              <span className="w-8 text-center sm:w-10">Select</span>
+              <span className="w-8 text-center sm:w-10">Start</span>
+            </div>
+            <div className="flex gap-2 rounded-[6px] bg-[#c9c9c9]/90 p-1">
+              <PadButton id="select" pressed={is('select')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
+              <PadButton id="start" pressed={is('start')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col items-center gap-1">
+            <div className="flex gap-2 rounded-[6px] bg-[#e4e4e4] p-1 sm:gap-2.5 sm:p-2">
+              <div className="flex flex-col items-center gap-0.5">
+                <PadButton id="b" pressed={is('b')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
+                <span className="text-[10px] font-bold text-[#2b2b2b]">B</span>
+              </div>
+              <div className="flex flex-col items-center gap-0.5">
+                <PadButton id="a" pressed={is('a')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
+                <span className="text-[10px] font-bold text-[#2b2b2b]">A</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums" aria-live="off">
-          {bits.toString(2).padStart(8, '0')}
-        </span>
-      </div>
-      <div className={cn('relative flex shrink-0 gap-2', lg && 'col-start-3 row-start-1')}>
-        <PadButton id="b" pressed={is('b')} className={cn(ab, 'mt-6')}>
-          B
-        </PadButton>
-        <PadButton id="a" pressed={is('a')} className={ab}>
-          A
-        </PadButton>
       </div>
     </div>
   )

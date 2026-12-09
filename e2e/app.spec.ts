@@ -92,13 +92,13 @@ test('downloads .mc and .schem files', async ({ page }) => {
   await page.getByTestId('program-menu').click()
   await page.getByRole('menuitem', { name: 'Download' }).click()
   const [mc] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-mc').click()])
-  expect(mc.suggestedFilename()).toBe('Hello_world.mc')
+  expect(mc.suggestedFilename()).toBe('Hello_world_mattbatwings.mc')
   expect(readFileSync(await mc.path(), 'utf8')).toBe('1000000100000101\n0001000000000000\n')
 
   await page.getByTestId('program-menu').click()
   await page.getByRole('menuitem', { name: 'Download' }).click()
   const [schem] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-schem').click()])
-  expect(schem.suggestedFilename()).toBe('Hello_world.schem')
+  expect(schem.suggestedFilename()).toBe('Hello_world_mattbatwings.schem')
   const nbt = gunzipSync(readFileSync(await schem.path()))
   // A named compound "Schematic".
   expect(nbt[0]).toBe(10)
@@ -163,4 +163,46 @@ test('reference page lists every opcode and port', async ({ page }) => {
   for (const m of ['NOP', 'BRH', 'STR', 'controller_input', 'clear_screen_buffer']) {
     await expect(page.getByText(m, { exact: true }).first()).toBeVisible()
   }
+})
+
+test('deep links and refreshes open each page', async ({ page }) => {
+  for (const [path, heading] of [
+    ['/reference', 'BatPU-2 reference'],
+    ['/minecraft', 'Run it in Minecraft'],
+    ['/about', 'About MattPU2'],
+  ]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page).toHaveTitle(/MattPU2/)
+  }
+})
+
+test('an unknown path shows a not-found page', async ({ page }) => {
+  await page.goto('/no/such/page')
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
+  await expect(page.getByTestId('not-found')).toContainText('/no/such/page')
+  await expect(page).toHaveTitle('Page not found · MattPU2')
+  await page.getByRole('link', { name: 'Open the editor' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.cm-content')).toBeVisible()
+})
+
+test.describe('first visit without GitHub', () => {
+  test('opens an empty program and says the example could not load', async ({ browser }) => {
+    const context = await browser.newContext()
+    await context.route('https://raw.githubusercontent.com/**', (route) => route.abort())
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.getByText('Couldn’t load the Hello world example')).toBeVisible()
+    await expect(page.getByTestId('program-menu')).toContainText('Untitled')
+    await expect(page.locator('.cm-content')).toContainText('// A new BatPU-2 program')
+    await context.close()
+  })
+})
+
+test('first visit opens mattbatwings’ Hello world from GitHub', async ({ page }) => {
+  await expect(page.getByTestId('program-menu')).toContainText('Hello world (mattbatwings)')
+  await expect(page.locator('.cm-content')).toContainText('mattbatwings')
 })

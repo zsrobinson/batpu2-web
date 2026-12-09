@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { assemble, type AssembleResult } from '../../src/core/assembler'
 import { Machine, StepResult, seededRng } from '../../src/core/cpu'
 import { ROM_SIZE } from '../../src/core/isa'
-import { EXAMPLES } from '../../src/examples'
+import { FIXTURES } from '../fixtures/programs'
 
 const UP = 8
 const RIGHT = 4
@@ -11,7 +11,7 @@ const LEFT = 1
 const START = 128
 
 function example(id: string) {
-  const ex = EXAMPLES.find((e) => e.id === id)
+  const ex = FIXTURES.find((e) => e.id === id)
   if (!ex) throw new Error(`no example ${id}`)
   return ex
 }
@@ -50,14 +50,13 @@ function litPixels(m: Machine): [number, number][] {
   return out
 }
 
-describe('every example', () => {
-  it('has a unique id and a one-sentence description', () => {
-    expect(new Set(EXAMPLES.map((e) => e.id)).size).toBe(EXAMPLES.length)
-    expect(EXAMPLES.length).toBe(7)
-    for (const e of EXAMPLES) expect(e.description).toMatch(/^[A-Z].*\.$/)
+describe('every test program', () => {
+  it('has a unique id', () => {
+    expect(new Set(FIXTURES.map((e) => e.id)).size).toBe(FIXTURES.length)
+    expect(FIXTURES.length).toBe(7)
   })
 
-  for (const ex of EXAMPLES) {
+  for (const ex of FIXTURES) {
     it(`${ex.id} assembles cleanly and fits in ROM`, () => {
       const asm = assemble(ex.source)
       expect(asm.diagnostics).toEqual([])

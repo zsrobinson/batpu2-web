@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["tests", "e2e", "vitest.config.ts", "playwright.config.ts", "src/examples/raw.d.ts"]
+  "include": ["tests", "e2e", "vitest.config.ts", "playwright.config.ts"]
 }
