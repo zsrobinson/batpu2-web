@@ -142,7 +142,7 @@ export function ProgramMenu() {
                     From mattbatwings/BatPU-2, fetched from GitHub
                   </DropdownMenuLabel>
                   {UPSTREAM_EXAMPLES.map((ex) => (
-                    <DropdownMenuItem key={ex.file} onClick={() => void openUpstreamExample(ex.file, ex.name)}>
+                    <DropdownMenuItem key={ex.file} onClick={() => void openUpstreamExample(ex.file, ex.name, ex.speed)}>
                       {ex.name}
                       <DropdownMenuShortcut className="tracking-normal">{ex.note}</DropdownMenuShortcut>
                     </DropdownMenuItem>

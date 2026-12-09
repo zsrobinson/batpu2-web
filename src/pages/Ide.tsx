@@ -1,5 +1,5 @@
 import { AlertTriangle, CircleX, FileUp, Info, Play } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppHeader } from '@/components/AppHeader'
 import { Controller } from '@/components/devices/Controller'
 import { CharDisplay, NumberDisplay } from '@/components/devices/Displays'
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { AssembleResult, Diagnostic } from '@/core/assembler'
-import { Editor, type EditorHandle } from '@/editor/Editor'
+import type { EditorHandle } from '@/editor/Editor'
 import type { ExecKind } from '@/editor/extensions'
 import { EXAMPLES } from '@/examples'
 import { assembleAndLoad, isStale, openExample, openFiles, pickFiles, syncBreakpoints } from '@/lib/actions'
@@ -19,6 +19,14 @@ import { emulator } from '@/lib/emulator'
 import { useEmulator, useEmulatorThrottled, useMediaQuery } from '@/lib/hooks'
 import { currentProgram, useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
+
+// CodeMirror is a third of the app's JavaScript: load it in its own chunk,
+// in parallel with the rest of the page.
+const Editor = lazy(() => import('@/editor/Editor').then((m) => ({ default: m.Editor })))
+
+function EditorLoading() {
+  return <div className="p-4 font-mono text-[13px] text-muted-foreground">Loading the editor…</div>
+}
 
 // ---------------------------------------------------------------- problems
 
@@ -238,23 +246,25 @@ function EditorPane({ handle }: { handle: React.RefObject<EditorHandle | null> }
     <div className="flex h-full min-h-0 flex-col">
       <RunBanner onJump={(l) => handle.current?.goToLine(l)} />
       <div className="min-h-0 flex-1" data-testid="editor">
-        <Editor
-          programId={program.id}
-          source={program.source}
-          breakpoints={program.breakpoints}
-          readOnly={false}
-          execLine={execLine}
-          follow={follow}
-          latest={latest}
-          onChange={(s) => updateSource(program.id, s)}
-          onLint={onLint}
-          onAssemble={() => assembleAndLoad()}
-          onBreakpointsChange={(lines) => {
-            setBreakpoints(program.id, lines)
-            syncBreakpoints()
-          }}
-          handleRef={handle}
-        />
+        <Suspense fallback={<EditorLoading />}>
+          <Editor
+            programId={program.id}
+            source={program.source}
+            breakpoints={program.breakpoints}
+            readOnly={false}
+            execLine={execLine}
+            follow={follow}
+            latest={latest}
+            onChange={(s) => updateSource(program.id, s)}
+            onLint={onLint}
+            onAssemble={() => assembleAndLoad()}
+            onBreakpointsChange={(lines) => {
+              setBreakpoints(program.id, lines)
+              syncBreakpoints()
+            }}
+            handleRef={handle}
+          />
+        </Suspense>
       </div>
       <Problems onJump={jump} />
     </div>

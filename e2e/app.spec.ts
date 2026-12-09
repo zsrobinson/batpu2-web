@@ -164,3 +164,27 @@ test('reference page lists every opcode and port', async ({ page }) => {
     await expect(page.getByText(m, { exact: true }).first()).toBeVisible()
   }
 })
+
+test('deep links and refreshes open each page', async ({ page }) => {
+  for (const [path, heading] of [
+    ['/reference', 'BatPU-2 reference'],
+    ['/minecraft', 'Run it in Minecraft'],
+    ['/about', 'About MattPU2'],
+  ]) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page).toHaveTitle(/MattPU2/)
+  }
+})
+
+test('an unknown path shows a not-found page', async ({ page }) => {
+  await page.goto('/no/such/page')
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
+  await expect(page.getByTestId('not-found')).toContainText('/no/such/page')
+  await expect(page).toHaveTitle('Page not found · MattPU2')
+  await page.getByRole('link', { name: 'Open the editor' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.cm-content')).toBeVisible()
+})

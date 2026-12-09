@@ -40,6 +40,7 @@ npm run lint
 npm run test:unit    # CPU, assembler, examples, share links
 npm run test:diff    # differential tests (see below)
 npm run test:e2e     # Playwright on the built app: Chromium, Firefox, phone
+PLAYWRIGHT_BASE_URL=https://mattpu2.zsrobinson.com npm run test:e2e   # the same tests against a deployed site
 npm run shots        # screenshots of every view (needs `npm run preview` on :4173)
 ```
 
@@ -50,6 +51,8 @@ npm run shots        # screenshots of every view (needs `npm run preview` on :41
 - **Assembler**: clones mattbatwings/BatPU-2 into a temp directory. For every `programs/*.as`, the output must equal the repository's `.mc` and what `assembler.py` produces. Several thousand random valid and mutated programs must be accepted or rejected exactly as `assembler.py` does, with identical output.
 - **CPU**: compares the CPU with `tests/reference/batpu_vm_ref.py`, an independent interpreter transcribed from Batpu2-VM's `Main.cs` and `Display.cs`, after every instruction. It runs random programs and mattbatwings' programs with scripted controller input and a fixed random stream.
 - **Schematic**: installs `mcschematic` in a temp venv, builds schematics with `schematic.py`, and compares the decoded NBT block by block.
+
+`e2e/examples.spec.ts` opens every example, including mattbatwings' programs fetched from GitHub, and runs each at its suggested speed. It checks that nothing faults or logs an error and that the devices change. Interactive programs must read real key presses from port 255, and a deterministic replay must show that holding a button changes what the program does.
 
 The clone and venv are cached in `$TMPDIR/mattpu2-test-cache` (or `MATTPU2_TEST_CACHE`).
 

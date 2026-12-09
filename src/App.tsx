@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { useThemeEffect } from '@/components/AppHeader'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -6,16 +6,20 @@ import { EXAMPLES } from '@/examples'
 import { assembleAndLoad, importFromHash } from '@/lib/actions'
 import { useRoute } from '@/lib/router'
 import { useApp } from '@/lib/store'
-import { AboutPage } from '@/pages/About'
 import { IdePage } from '@/pages/Ide'
-import { MinecraftPage } from '@/pages/Minecraft'
-import { ReferencePage } from '@/pages/Reference'
+
+// The content pages load on demand.
+const ReferencePage = lazy(() => import('@/pages/Reference').then((m) => ({ default: m.ReferencePage })))
+const MinecraftPage = lazy(() => import('@/pages/Minecraft').then((m) => ({ default: m.MinecraftPage })))
+const AboutPage = lazy(() => import('@/pages/About').then((m) => ({ default: m.AboutPage })))
+const NotFoundPage = lazy(() => import('@/pages/NotFound').then((m) => ({ default: m.NotFoundPage })))
 
 const TITLES: Record<string, string> = {
   '/': 'MattPU2',
   '/reference': 'Reference · MattPU2',
   '/minecraft': 'Run it in Minecraft · MattPU2',
   '/about': 'About · MattPU2',
+  'not-found': 'Page not found · MattPU2',
 }
 
 let started = false
@@ -48,9 +52,12 @@ export default function App() {
   return (
     <TooltipProvider delay={400}>
       {route === '/' && <IdePage />}
-      {route === '/reference' && <ReferencePage />}
-      {route === '/minecraft' && <MinecraftPage />}
-      {route === '/about' && <AboutPage />}
+      <Suspense fallback={null}>
+        {route === '/reference' && <ReferencePage />}
+        {route === '/minecraft' && <MinecraftPage />}
+        {route === '/about' && <AboutPage />}
+        {route === 'not-found' && <NotFoundPage />}
+      </Suspense>
       <Toaster position="bottom-right" />
     </TooltipProvider>
   )

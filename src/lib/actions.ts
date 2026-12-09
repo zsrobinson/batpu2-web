@@ -8,19 +8,21 @@ import { decodeShare, encodeShare } from '@/core/share'
 import { type LoadedProgram, emulator } from './emulator'
 import { type Program, currentProgram, useApp } from './store'
 
-/** Speed for mattbatwings' programs: brisk, like his MCHPRS showcase. */
-const UPSTREAM_SPEED = 20_000
-
-export const UPSTREAM_EXAMPLES: { file: string; name: string; note: string }[] = [
-  { file: 'helloworld', name: 'Hello world', note: 'Writes HELLOWORLD' },
-  { file: 'dvd', name: 'DVD logo', note: 'A bouncing logo' },
-  { file: 'gol', name: 'Game of Life', note: 'Conway’s Life' },
-  { file: 'maze', name: 'Maze', note: 'Generates a maze' },
-  { file: 'tetris', name: 'Tetris', note: 'by Eithanz' },
-  { file: '2048', name: '2048', note: 'Slide the tiles' },
-  { file: 'minesweeper', name: 'Minesweeper', note: 'Clear the field' },
-  { file: 'connect4', name: 'Connect 4', note: 'Two players' },
-  { file: 'calculator', name: 'Calculator', note: 'Uses the controller' },
+/**
+ * mattbatwings' programs, fetched from GitHub when opened, each with the
+ * speed it plays well at (Tetris drops a row every ~470 instructions, so it
+ * wants about 1,500/s; Life needs ~5,000 instructions per generation).
+ */
+export const UPSTREAM_EXAMPLES: { file: string; name: string; note: string; speed: number }[] = [
+  { file: 'helloworld', name: 'Hello world', note: 'Writes HELLOWORLD', speed: 1000 },
+  { file: 'dvd', name: 'DVD logo', note: 'A bouncing logo', speed: 20_000 },
+  { file: 'gol', name: 'Game of Life', note: 'Conway’s Life', speed: 100_000 },
+  { file: 'maze', name: 'Maze', note: 'Generates a maze', speed: 10_000 },
+  { file: 'tetris', name: 'Tetris', note: 'by Eithanz', speed: 1500 },
+  { file: '2048', name: '2048', note: 'Slide the tiles', speed: 20_000 },
+  { file: 'minesweeper', name: 'Minesweeper', note: 'Clear the field', speed: 20_000 },
+  { file: 'connect4', name: 'Connect 4', note: 'Two players', speed: 20_000 },
+  { file: 'calculator', name: 'Calculator', note: 'Uses the controller', speed: 20_000 },
 ]
 export const UPSTREAM_REPO = 'https://github.com/mattbatwings/BatPU-2'
 const RAW = 'https://raw.githubusercontent.com/mattbatwings/BatPU-2/main/programs'
@@ -205,7 +207,7 @@ export function pickFiles() {
   input.click()
 }
 
-export async function openUpstreamExample(file: string, name: string) {
+export async function openUpstreamExample(file: string, name: string, speed: number) {
   const id = toast.loading(`Fetching ${file}.as from mattbatwings/BatPU-2`)
   try {
     const res = await fetch(`${RAW}/${file}.as`)
@@ -215,7 +217,7 @@ export async function openUpstreamExample(file: string, name: string) {
     const existing = state.programs.find((p) => p.source === text)
     if (existing) state.openProgram(existing.id)
     else state.createProgram(`${name} (mattbatwings)`, text)
-    state.setSettings({ speed: UPSTREAM_SPEED })
+    state.setSettings({ speed })
     toast.success(`Opened ${name}`, { id, duration: 1800 })
     assembleAndLoad({ quiet: true })
   } catch (e) {
