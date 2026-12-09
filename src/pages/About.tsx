@@ -54,7 +54,7 @@ export function AboutPage() {
         <H2 id="privacy">Your programs</H2>
         <p>
           Programs are saved in this browser’s local storage and never sent anywhere. A share link carries the whole program, compressed, in the
-          part of the address after the #, which browsers don’t send to the server. Programs saved before the app was renamed open as before.
+          part of the address after the #, which browsers don’t send to the server.
         </p>
       </section>
     </Page>

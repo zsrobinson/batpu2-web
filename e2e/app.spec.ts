@@ -206,22 +206,3 @@ test('first visit opens mattbatwings’ Hello world from GitHub', async ({ page 
   await expect(page.getByTestId('program-menu')).toContainText('Hello world (mattbatwings)')
   await expect(page.locator('.cm-content')).toContainText('mattbatwings')
 })
-
-test('a program saved under the old storage keys still opens', async ({ browser }) => {
-  const context = await browser.newContext()
-  await context.addInitScript(() => {
-    if (sessionStorage.getItem('seeded')) return
-    sessionStorage.setItem('seeded', '1')
-    const old = ['matt', 'pu2'].join('')
-    localStorage.setItem(`${old}.programs.v1`, JSON.stringify([{ id: 'kept', name: 'Saved before rename', source: '// kept\nHLT\n', updatedAt: 1, breakpoints: [] }]))
-    localStorage.setItem(`${old}.current.v1`, JSON.stringify('kept'))
-  })
-  const page = await context.newPage()
-  await page.goto('/')
-  await expect(page.getByTestId('program-menu')).toContainText('Saved before rename')
-  await expect(page.locator('.cm-content')).toContainText('// kept')
-  expect(await page.evaluate(() => localStorage.getItem('batpu2.current.v1'))).toBe('"kept"')
-  await page.reload()
-  await expect(page.getByTestId('program-menu')).toContainText('Saved before rename')
-  await context.close()
-})

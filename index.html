@@ -16,8 +16,7 @@
     <script>
       // Apply the saved theme before the first paint.
       try {
-        // Settings saved before the rename (under the old prefix) count too.
-        var s = JSON.parse(localStorage.getItem('batpu2.settings.v1') || localStorage.getItem(['matt', 'pu2'].join('') + '.settings.v1') || '{}')
+        var s = JSON.parse(localStorage.getItem('batpu2.settings.v1') || '{}')
         var t = s.theme || 'system'
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark')
