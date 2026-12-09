@@ -79,7 +79,7 @@ export function H2({ id, children }: { id: string; children: React.ReactNode }) 
 function Table({ head, rows, className }: { head: string[]; rows: React.ReactNode[][]; className?: string }) {
   return (
     <div className={cn('overflow-x-auto rounded-2xl border', className)}>
-      <table className="w-full text-left text-sm">
+      <table className="w-full min-w-[50rem] text-left text-sm">
         <thead className="bg-muted/50 text-muted-foreground">
           <tr>
             {head.map((h) => (

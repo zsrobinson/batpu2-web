@@ -1,4 +1,4 @@
-import { Gauge, Hammer, Pause, Play, RotateCcw, Settings2, StepForward, Redo2 } from 'lucide-react'
+import { ChevronDown, Gauge, Hammer, Pause, Play, RotateCcw, Settings2, StepForward, Redo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -149,8 +149,9 @@ export function SpeedControl({ className }: { className?: string }) {
         <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[11px] text-muted-foreground">/s</span>
       </div>
       <Popover>
-        <PopoverTrigger render={<Button variant="ghost" size="sm" className="px-2" aria-label="Speed presets" />}>
+        <PopoverTrigger render={<Button variant="ghost" size="sm" className="gap-0.5 px-2" aria-label="Speed presets" />}>
           Presets
+          <ChevronDown className="size-3.5 text-muted-foreground" />
         </PopoverTrigger>
         <PopoverContent align="end" className="w-72 p-1.5">
           <div className="flex flex-col">
@@ -258,7 +259,7 @@ export function SettingsPopover({ withSpeed = false }: { withSpeed?: boolean }) 
       <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Run settings" data-testid="settings" />}>
         <Settings2 />
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent align="end" className="w-80" initialFocus={(type) => type === 'keyboard'}>
         <div className="flex flex-col gap-4 text-sm">
           {withSpeed && (
             <div className="flex flex-col gap-2">
