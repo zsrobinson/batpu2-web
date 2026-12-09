@@ -3,8 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mattpu2-web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Write, run and debug programs for mattbatwings' BatPU-2 redstone CPU in the browser, and export them as WorldEdit schematics." />
+    <title>MattPU2</title>
+    <script>
+      // Apply the saved theme before the first paint.
+      try {
+        var s = JSON.parse(localStorage.getItem('mattpu2.settings.v1') || '{}')
+        var t = s.theme || 'system'
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,166 @@
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { expect, test } from '@playwright/test'
+import { assemble, leaveEditor, setSource, status } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.cm-content')).toBeVisible()
+})
+
+test('opens Hello world and runs it to HELLOWORLD', async ({ page }) => {
+  await expect(page.getByTestId('program-menu')).toContainText('Hello world')
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'halted')
+  await expect(page.getByTestId('char-display')).toHaveAttribute('data-text', 'HELLOWORLD')
+  await expect(page.getByTestId('char-display')).toHaveAttribute('aria-label', 'Character display: HELLOWORLD')
+})
+
+test('edits, assembles and runs a program', async ({ page }) => {
+  await setSource(page, 'LDI r1 show_number\nLDI r2 42\nADD r2 r2 r2\nSTR r1 r2\nHLT\n')
+  await assemble(page)
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'halted')
+  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '84')
+})
+
+test('stops on a breakpoint at the right line', async ({ page }) => {
+  await setSource(page, '// count up\nLDI r1 0\n.loop\nINC r1\nCMP r1 r2\nJMP .loop\n')
+  await assemble(page)
+  // Line 5 (CMP) is address 2. Click its breakpoint gutter.
+  const gutterLine = page.locator('.cm-bp-gutter .cm-gutterElement').nth(5)
+  await gutterLine.click()
+  await expect(page.locator('.cm-bp')).toHaveCount(1)
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'breakpoint')
+  await expect(page.getByTestId('pc')).toContainText('2')
+  await expect(page.locator('.cm-exec')).toHaveText('CMP r1 r2')
+  const r1 = await page.evaluate(() => (globalThis as any).__mattpu2.machine.regs[1])
+  expect(r1).toBe(1)
+  // Resume stops on the same line one loop later.
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'breakpoint')
+  expect(await page.evaluate(() => (globalThis as any).__mattpu2.machine.regs[1])).toBe(2)
+})
+
+test('controller keys reach port 255 when the editor is not focused', async ({ page }) => {
+  await setSource(page, 'LDI r1 controller_input\nLDI r3 show_number\n.loop\nLOD r1 r2\nSTR r3 r2\nJMP .loop\n')
+  await assemble(page)
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'running')
+  // Typing in the editor doesn't press buttons.
+  await page.locator('.cm-content').click()
+  await page.keyboard.down('w')
+  await page.waitForTimeout(200)
+  expect(await page.evaluate(() => (globalThis as any).__mattpu2.machine.controller)).toBe(0)
+  await page.keyboard.up('w')
+  await page.keyboard.press('ControlOrMeta+z')
+  await leaveEditor(page)
+  await page.keyboard.down('w')
+  await page.keyboard.down('k')
+  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '40')
+  await expect(page.getByRole('button', { name: /^Up/ })).toHaveAttribute('aria-pressed', 'true')
+  const log = page.getByTestId('port-log')
+  await expect(log).toContainText('controller_input')
+  await page.keyboard.up('w')
+  await page.keyboard.up('k')
+  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '0')
+  // The on-screen buttons press it too.
+  const start = page.getByRole('button', { name: /^Start/ })
+  await start.hover()
+  await page.mouse.down()
+  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '128')
+  await page.mouse.up()
+  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '0')
+})
+
+test('shows errors inline and in the problems list', async ({ page }) => {
+  await setSource(page, 'LDI r1 5\nADD r1 r2\nLDI r1 300\n')
+  await expect(page.locator('.cm-lintRange-error')).toHaveCount(2)
+  const problems = page.getByTestId('problems')
+  await expect(problems).toContainText('ADD needs 3 operands (A B C), got 2')
+  await expect(problems).toContainText('Immediate 300 is out of range (-128 to 255)')
+  await page.keyboard.press('ControlOrMeta+s')
+  await expect(page.getByText(/2 errors to fix/)).toBeVisible()
+  // Clicking a problem moves the cursor there.
+  await problems.getByText('Immediate 300').click()
+  await expect(page.locator('.cm-activeLine')).toHaveText('LDI r1 300')
+})
+
+test('downloads .mc and .schem files', async ({ page }) => {
+  await setSource(page, 'LDI r1 5\nHLT\n')
+  await page.getByTestId('program-menu').click()
+  await page.getByRole('menuitem', { name: 'Download' }).click()
+  const [mc] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-mc').click()])
+  expect(mc.suggestedFilename()).toBe('Hello_world.mc')
+  expect(readFileSync(await mc.path(), 'utf8')).toBe('1000000100000101\n0001000000000000\n')
+
+  await page.getByTestId('program-menu').click()
+  await page.getByRole('menuitem', { name: 'Download' }).click()
+  const [schem] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-schem').click()])
+  expect(schem.suggestedFilename()).toBe('Hello_world.schem')
+  const nbt = gunzipSync(readFileSync(await schem.path()))
+  // A named compound "Schematic".
+  expect(nbt[0]).toBe(10)
+  expect(nbt.subarray(3, 12).toString('latin1')).toBe('Schematic')
+  expect(nbt.length).toBeGreaterThan(100_000)
+})
+
+test('keeps the program after a reload', async ({ page }) => {
+  await setSource(page, '// kept across reloads\nNOP\n')
+  await page.waitForTimeout(600)
+  await page.reload()
+  await expect(page.locator('.cm-content')).toContainText('// kept across reloads')
+})
+
+test('share links round-trip a program', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (t: string) => ((globalThis as any).__copied = t) },
+    })
+  })
+  await page.reload()
+  const source = '// shared program\nLDI r1 "Z"\nHLT\n'
+  await setSource(page, source)
+  await page.getByTestId('program-menu').click()
+  await page.getByRole('menuitem', { name: 'Rename' }).click()
+  await page.getByTestId('rename-input').fill('Shared one')
+  await page.keyboard.press('Enter')
+  await page.getByTestId('program-menu').click()
+  await page.getByRole('menuitem', { name: 'Copy share link' }).click()
+  await expect(page.getByText('Share link copied')).toBeVisible()
+  const url = (await page.evaluate(() => (globalThis as any).__copied)) as string
+  expect(url).toMatch(/#share=/)
+
+  const other = await context.browser()!.newContext()
+  const fresh = await other.newPage()
+  await fresh.goto(url)
+  await expect(fresh.getByTestId('program-menu')).toContainText('Shared one')
+  await expect(fresh.locator('.cm-content')).toContainText('LDI r1 "Z"')
+  expect(await fresh.evaluate(() => location.hash)).toBe('')
+  await other.close()
+})
+
+test('opens .mc files with a disassembly', async ({ page }) => {
+  await page.locator('body').evaluate(() => {})
+  const fileChooser = page.waitForEvent('filechooser')
+  await page.getByTestId('program-menu').click()
+  await page.getByRole('menuitem', { name: /Open \.as or \.mc/ }).click()
+  await (await fileChooser).setFiles({
+    name: 'tiny.mc',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('1000000100000101\n1010000000000000\n'),
+  })
+  await expect(page.getByTestId('program-menu')).toContainText('tiny')
+  await expect(page.locator('.cm-content')).toContainText('LDI r1 5')
+  await expect(page.locator('.cm-content')).toContainText('JMP .addr_0')
+})
+
+test('reference page lists every opcode and port', async ({ page }) => {
+  await page.getByRole('link', { name: 'Reference' }).click()
+  await expect(page).toHaveURL(/\/reference$/)
+  await expect(page.getByRole('heading', { name: 'BatPU-2 reference' })).toBeVisible()
+  for (const m of ['NOP', 'BRH', 'STR', 'controller_input', 'clear_screen_buffer']) {
+    await expect(page.getByText(m, { exact: true }).first()).toBeVisible()
+  }
+})

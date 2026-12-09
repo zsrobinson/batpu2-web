@@ -6,8 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "oxlint --deny-warnings src tests e2e scripts",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:diff": "vitest run --project diff",
+    "test:e2e": "playwright test",
+    "shots": "node scripts/shots.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test:unit",
+    "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -27,7 +35,6 @@
     "codemirror": "^6.0.2",
     "fflate": "^0.8.4",
     "lucide-react": "^1.89.0",
-    "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-resizable-panels": "^4.27.2",
@@ -46,6 +53,9 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
-  }
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  },
+  "description": "A browser IDE and emulator for the BatPU-2 redstone CPU",
+  "license": "MIT"
 }

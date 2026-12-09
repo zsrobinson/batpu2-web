@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect } from 'react'
+import { useThemeEffect } from '@/components/AppHeader'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { EXAMPLES } from '@/examples'
+import { assembleAndLoad, importFromHash } from '@/lib/actions'
+import { useRoute } from '@/lib/router'
+import { useApp } from '@/lib/store'
+import { AboutPage } from '@/pages/About'
+import { IdePage } from '@/pages/Ide'
+import { MinecraftPage } from '@/pages/Minecraft'
+import { ReferencePage } from '@/pages/Reference'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const TITLES: Record<string, string> = {
+  '/': 'MattPU2',
+  '/reference': 'Reference · MattPU2',
+  '/minecraft': 'Run it in Minecraft · MattPU2',
+  '/about': 'About · MattPU2',
 }
 
-export default App
+let started = false
+function start() {
+  if (started) return
+  started = true
+  const state = useApp.getState()
+  const shared = importFromHash()
+  if (!shared) {
+    if (state.programs.length === 0) {
+      const hello = EXAMPLES[0]
+      if (hello) state.createProgram(hello.name, hello.source)
+    } else if (!state.programs.some((p) => p.id === state.currentId)) {
+      state.openProgram(state.programs[0].id)
+    }
+  }
+  assembleAndLoad({ quiet: true })
+  window.addEventListener('hashchange', () => {
+    if (importFromHash()) assembleAndLoad({ quiet: true })
+  })
+}
+
+export default function App() {
+  useThemeEffect()
+  const route = useRoute()
+  useEffect(start, [])
+  useEffect(() => {
+    document.title = TITLES[route] ?? 'MattPU2'
+  }, [route])
+  return (
+    <TooltipProvider delay={400}>
+      {route === '/' && <IdePage />}
+      {route === '/reference' && <ReferencePage />}
+      {route === '/minecraft' && <MinecraftPage />}
+      {route === '/about' && <AboutPage />}
+      <Toaster position="bottom-right" />
+    </TooltipProvider>
+  )
+}

@@ -1,32 +1,67 @@
-# React + TypeScript + Vite
+# MattPU2
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An editor and emulator for [BatPU-2](https://github.com/mattbatwings/BatPU-2), the redstone CPU mattbatwings built in Minecraft, that runs in the browser. Write assembly with highlighting, completions and inline errors, then run it on the emulated CPU with the 32×32 lamp screen, character display, number display, controller and random number generator. You can debug with breakpoints and stepping, and export the program as `.mc` machine code or as a WorldEdit `.schem` to paste into the world.
 
-Currently, two official plugins are available:
+It does what [Batpu2-VM](https://github.com/AdoHTQ/Batpu2-VM) by AdoHTQ does, without installing anything.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Editor** (CodeMirror 6)
+  - BatPU-2 highlighting, completions, and hover docs for every instruction, port and condition (hovering a register shows its live value)
+  - Go to label (F12 or Ctrl/⌘-click), lint as you type, a problems list, an instruction-address gutter, breakpoints, and the executing line
+- **Assembler**
+  - Matches mattbatwings' `assembler.py` bit for bit on every program it accepts
+  - Reports every error with its line and columns
+- **CPU**
+  - Follows Batpu2-VM's semantics: flags, ports, the double-buffered screen with (0, 0) at the bottom left, the displays and the controller
+  - Runs from 0.1 to 100,000 instructions per second or as fast as the browser can, with presets that imitate the real hardware
+  - Where the VM crashes (call stack overflow, RET on an empty stack, a bad character code, a full character buffer), it pauses and explains
+- **Debugging**
+  - Run, pause, step, step over calls and reset
+  - Registers, flags, RAM (editable while paused), the call stack and a port I/O log, in decimal, hex or binary, with changed values highlighted
+- **Files**
+  - Programs are kept in the browser and autosaved
+  - Open `.as` and `.mc` files with the picker or by dropping them anywhere (`.mc` files open as a disassembly)
+  - Download `.as`, `.mc` and `.schem`, or share a link that carries the program in the URL
+- **Examples**: seven original demos (including Snake and Game of Life), plus mattbatwings' programs fetched from his repository when you open them
+- **Pages**: an ISA reference, keyboard shortcuts, and a guide to running the program in Minecraft
+- **Layout**: an IDE layout on desktop and Code / Run / State tabs with a thumb-sized controller on phones, in light and dark
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the Oxlint configuration
+Requires Node 22 or later. The differential tests also need Python 3, Git and network access.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # typecheck and build to dist/
+npm run typecheck
+npm run lint
+npm run test:unit    # CPU, assembler, examples, share links
+npm run test:diff    # differential tests (see below)
+npm run test:e2e     # Playwright on the built app: Chromium, Firefox, phone
+npm run shots        # screenshots of every view (needs `npm run preview` on :4173)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Differential tests
+
+`npm run test:diff` checks MattPU2 against the reference implementations:
+
+- **Assembler**: clones mattbatwings/BatPU-2 into a temp directory. For every `programs/*.as`, the output must equal the repository's `.mc` and what `assembler.py` produces. Several thousand random valid and mutated programs must be accepted or rejected exactly as `assembler.py` does, with identical output.
+- **CPU**: compares the CPU with `tests/reference/batpu_vm_ref.py`, an independent interpreter transcribed from Batpu2-VM's `Main.cs` and `Display.cs`, after every instruction. It runs random programs and mattbatwings' programs with scripted controller input and a fixed random stream.
+- **Schematic**: installs `mcschematic` in a temp venv, builds schematics with `schematic.py`, and compares the decoded NBT block by block.
+
+The clone and venv are cached in `$TMPDIR/mattpu2-test-cache` (or `MATTPU2_TEST_CACHE`).
+
+## Deploying
+
+`wrangler.jsonc` describes a Cloudflare Worker named `mattpu2` that serves `dist/` as static assets with single-page-app routing. `npm run deploy` builds and runs `wrangler deploy`.
+
+## Credits
+
+- BatPU-2, its instruction set, `assembler.py` and `schematic.py` are by [mattbatwings](https://github.com/mattbatwings/BatPU-2). That repository has no license, so none of its code or programs are included here: MattPU2 has its own assembler and schematic writer, and fetches his example programs at runtime. The tests clone his repository at test time.
+- The emulator's behaviour follows [Batpu2-VM](https://github.com/AdoHTQ/Batpu2-VM) by AdoHTQ (MIT).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

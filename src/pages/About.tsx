@@ -1,0 +1,57 @@
+import { H2, Page } from './Reference'
+
+const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} className="font-medium underline underline-offset-2 hover:text-redstone">
+    {children}
+  </a>
+)
+
+export function AboutPage() {
+  return (
+    <Page title="About MattPU2">
+      <section className="max-w-prose text-sm leading-relaxed">
+        <p>
+          MattPU2 is an editor and emulator for BatPU-2, the redstone CPU mattbatwings built in Minecraft. It assembles programs the same way his
+          assembler.py does, runs them with the screen, character display, number display, controller and random number generator, and exports
+          the schematic you paste into the world.
+        </p>
+      </section>
+      <section className="max-w-prose text-sm leading-relaxed">
+        <H2 id="credits">Credits</H2>
+        <ul className="flex list-disc flex-col gap-2 pl-5">
+          <li>
+            BatPU-2, its instruction set, assembler and schematic tools are by mattbatwings: <A href="https://github.com/mattbatwings/BatPU-2">github.com/mattbatwings/BatPU-2</A>.
+            His example programs are fetched from that repository when you open them, not copied here.
+          </li>
+          <li>
+            The emulator’s behaviour follows Batpu2-VM by AdoHTQ: <A href="https://github.com/AdoHTQ/Batpu2-VM">github.com/AdoHTQ/Batpu2-VM</A> (MIT
+            license).
+          </li>
+          <li>Built with React, CodeMirror, shadcn/ui and the Geist typefaces.</li>
+        </ul>
+      </section>
+      <section className="max-w-prose text-sm leading-relaxed">
+        <H2 id="differences">Where it differs from Batpu2-VM</H2>
+        <ul className="flex list-disc flex-col gap-2 pl-5">
+          <li>
+            Where the VM crashes (a 17th nested CAL, RET with an empty stack, a character code above 29, an 11th character), MattPU2 pauses on the
+            instruction and explains. Resume continues the way the hardware would. In the run settings you can turn these into warnings.
+          </li>
+          <li>Reset clears everything, including the flags and the displays.</li>
+          <li>HLT leaves the program counter on the HLT so you can see where it stopped.</li>
+          <li>
+            The assembler rejects three things assembler.py lets through: a line that starts with something other than an instruction, defining an
+            instruction name, and programs longer than 1024 instructions.
+          </li>
+        </ul>
+      </section>
+      <section className="max-w-prose text-sm leading-relaxed">
+        <H2 id="privacy">Your programs</H2>
+        <p>
+          Programs are saved in this browser’s local storage and never sent anywhere. A share link carries the whole program, compressed, in the
+          part of the address after the #, which browsers don’t send to the server.
+        </p>
+      </section>
+    </Page>
+  )
+}
