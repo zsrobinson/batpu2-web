@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
 const base = process.argv[2] ?? 'http://localhost:4173'
-const out = process.argv[3] ?? '/tmp/mattpu2-shots'
+const out = process.argv[3] ?? '/tmp/batpu2-shots'
 const only = process.env.SHOTS_ONLY
 mkdirSync(out, { recursive: true })
 
@@ -32,7 +32,7 @@ for (const scheme of ['light', 'dark']) {
       await page.waitForTimeout(500)
       if (v.run) {
         await page.evaluate(() => {
-          const e = globalThis.__mattpu2
+          const e = globalThis.__batpu2
           e.setSpeed('max')
         })
         await page.getByTestId('run').click()

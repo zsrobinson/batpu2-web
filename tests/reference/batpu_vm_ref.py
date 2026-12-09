@@ -6,7 +6,7 @@ keeping the VM's own data layout: the screen buffers are indexed [x, 31 - y],
 the character buffer is a string, the displays are their label texts.
 
 Where the VM throws (C# Stack.Pop on an empty stack, charValues[data] out of
-range) or has no limit (the call stack), this follows MattPU2's documented
+range) or has no limit (the call stack), this follows BatPU-2 Web's documented
 hardware choices: a 17th CAL drops the oldest return address, RET on an empty
 stack goes to 0, a character code >= 30 is written as a blank, and characters
 past the 10th are dropped.

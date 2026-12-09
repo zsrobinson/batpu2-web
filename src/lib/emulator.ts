@@ -348,5 +348,5 @@ export const emulator = new Emulator()
 
 if (import.meta.env.DEV || import.meta.env.MODE === 'test' || typeof window !== 'undefined') {
   // Exposed for end-to-end tests and the curious.
-  ;(globalThis as unknown as { __mattpu2: Emulator }).__mattpu2 = emulator
+  ;(globalThis as unknown as { __batpu2: Emulator }).__batpu2 = emulator
 }

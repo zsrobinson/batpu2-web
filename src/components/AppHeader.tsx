@@ -78,7 +78,7 @@ export function AppHeader({ children }: { children?: React.ReactNode }) {
     <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 md:px-4">
       <a href="/" onClick={linkClick} className="flex shrink-0 items-center gap-2 rounded-lg pr-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
         <LampMark className="size-6" />
-        <span className="text-[15px] font-semibold tracking-tight">MattPU2</span>
+        <span className="text-[15px] font-semibold tracking-tight">BatPU-2 Web</span>
       </a>
       <div className="flex min-w-0 flex-1 items-center gap-2">{children}</div>
       <nav aria-label="Pages" className="hidden items-center gap-0.5 md:flex">

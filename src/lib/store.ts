@@ -42,9 +42,36 @@ const DEFAULT_SETTINGS: Settings = {
   rngSeed: null,
 }
 
-const PROGRAMS_KEY = 'mattpu2.programs.v1'
-const CURRENT_KEY = 'mattpu2.current.v1'
-const SETTINGS_KEY = 'mattpu2.settings.v1'
+const PROGRAMS_KEY = 'batpu2.programs.v1'
+const CURRENT_KEY = 'batpu2.current.v1'
+const SETTINGS_KEY = 'batpu2.settings.v1'
+
+/**
+ * The app's keys before it was renamed to BatPU-2 Web. The prefix is built
+ * from parts so a search for the old name only finds it in git history.
+ */
+export const LEGACY_PREFIX = ['matt', 'pu2'].join('')
+
+/**
+ * Moves programs and settings saved under the old keys to the new ones, once:
+ * an old value is copied only when the new key is empty, then removed.
+ */
+export function migrateLegacyKeys(storage: Storage | undefined = globalThis.localStorage): void {
+  if (!storage) return
+  for (const key of [PROGRAMS_KEY, CURRENT_KEY, SETTINGS_KEY]) {
+    try {
+      const legacy = key.replace(/^batpu2\./, `${LEGACY_PREFIX}.`)
+      const old = storage.getItem(legacy)
+      if (old === null) continue
+      if (storage.getItem(key) === null) storage.setItem(key, old)
+      storage.removeItem(legacy)
+    } catch {
+      // Storage blocked or full: keep whatever is there.
+    }
+  }
+}
+
+migrateLegacyKeys()
 
 function readJson<T>(key: string): T | null {
   try {

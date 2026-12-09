@@ -1,8 +1,8 @@
-// Differential tests: MattPU2's .schem export against mattbatwings'
+// Differential tests: BatPU-2 Web's .schem export against mattbatwings'
 // schematic.py with mcschematic (installed in a venv at test time).
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { gunzipSync } from 'fflate'
@@ -79,15 +79,19 @@ function decode(file: Uint8Array): Decoded {
 }
 
 function theirSchematic(words: ArrayLike<number>): Uint8Array {
-  const dir = mkdtempSync(path.join(tmpdir(), 'mattpu2-schem-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'batpu2-schem-'))
   const mc = path.join(dir, 'program.mc')
   writeFileSync(mc, toMcText(words))
   const r = spawnSync(python, [path.join(ROOT, 'tests/reference/make_schem.py'), upstream, mc, 'program'], {
     cwd: dir,
     encoding: 'utf8',
   })
-  if (r.status !== 0) throw new Error(r.stderr)
-  return readFileSync(path.join(dir, 'program.schem'))
+  try {
+    if (r.status !== 0) throw new Error(r.stderr)
+    return readFileSync(path.join(dir, 'program.schem'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 }
 
 function program(name: string): Uint16Array {

@@ -8,20 +8,25 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 
 export function AboutPage() {
   return (
-    <Page title="About MattPU2">
+    <Page title="About BatPU-2 Web">
       <section className="max-w-prose text-sm leading-relaxed">
         <p>
-          MattPU2 is an editor and emulator for BatPU-2, the redstone CPU mattbatwings built in Minecraft. It assembles programs the same way his
-          assembler.py does, runs them with the screen, character display, number display, controller and random number generator, and exports
-          the schematic you paste into the world.
+          BatPU-2 is the 8-bit redstone CPU mattbatwings built in Minecraft. BatPU-2 Web is an editor and emulator for it that runs in the
+          browser: write BatPU-2 assembly, assemble it the same way his assembler.py does, run and debug it with the screen, character display,
+          number display, controller and random number generator, and export the schematic you paste into the world.
+        </p>
+        <p className="mt-3">
+          It is a fan-made tool, not part of mattbatwings’ project. Questions about the CPU itself belong with{' '}
+          <A href="https://github.com/mattbatwings/BatPU-2">BatPU-2</A>.
         </p>
       </section>
       <section className="max-w-prose text-sm leading-relaxed">
         <H2 id="credits">Credits</H2>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>
-            BatPU-2, its instruction set, assembler and schematic tools are by mattbatwings: <A href="https://github.com/mattbatwings/BatPU-2">github.com/mattbatwings/BatPU-2</A>.
-            The example programs are his and his contributors’, fetched from that repository when you open them, not copied here. The device panel follows the layout of his build.
+            BatPU-2, its instruction set, assembler and schematic tools are by mattbatwings:{' '}
+            <A href="https://github.com/mattbatwings/BatPU-2">github.com/mattbatwings/BatPU-2</A>. The example programs are his and his
+            contributors’, fetched from that repository when you open them, not copied here. The device panel follows the layout of his build.
           </li>
           <li>
             The emulator’s behaviour follows Batpu2-VM by AdoHTQ: <A href="https://github.com/AdoHTQ/Batpu2-VM">github.com/AdoHTQ/Batpu2-VM</A> (MIT
@@ -34,7 +39,7 @@ export function AboutPage() {
         <H2 id="differences">Where it differs from Batpu2-VM</H2>
         <ul className="flex list-disc flex-col gap-2 pl-5">
           <li>
-            Where the VM crashes (a 17th nested CAL, RET with an empty stack, a character code above 29, an 11th character), MattPU2 pauses on the
+            Where the VM crashes (a 17th nested CAL, RET with an empty stack, a character code above 29, an 11th character), BatPU-2 Web pauses on the
             instruction and explains. Resume continues the way the hardware would. In the run settings you can turn these into warnings.
           </li>
           <li>Reset clears everything, including the flags and the displays.</li>
@@ -49,7 +54,7 @@ export function AboutPage() {
         <H2 id="privacy">Your programs</H2>
         <p>
           Programs are saved in this browser’s local storage and never sent anywhere. A share link carries the whole program, compressed, in the
-          part of the address after the #, which browsers don’t send to the server.
+          part of the address after the #, which browsers don’t send to the server. Programs saved before the app was renamed open as before.
         </p>
       </section>
     </Page>

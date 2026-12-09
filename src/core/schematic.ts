@@ -214,7 +214,7 @@ export function schematicNbt(words: ArrayLike<number>): Uint8Array {
         ['WEOffsetX', nbt.int(min[0])],
         ['WEOffsetY', nbt.int(min[1])],
         ['WEOffsetZ', nbt.int(min[2])],
-        ['MattPU2', nbt.compound([['Generated', nbt.string('MattPU2 BatPU-2 program schematic')]])],
+        ['BatPU2Web', nbt.compound([['Generated', nbt.string('BatPU-2 Web program schematic')]])],
       ]),
     ],
     ['Height', nbt.short(height)],

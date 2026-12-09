@@ -27,7 +27,7 @@ const CASES: Case[] = [
 /** A fingerprint of everything a program can show or keep. */
 const fingerprint = (page: Page) =>
   page.evaluate(() => {
-    const m = (globalThis as any).__mattpu2.machine
+    const m = (globalThis as any).__batpu2.machine
     return [m.visible.join(''), m.charText(), m.numberText()].join('|')
   })
 
@@ -38,7 +38,7 @@ const fingerprint = (page: Page) =>
  */
 const reactingButtons = (page: Page) =>
   page.evaluate(() => {
-    const e = (globalThis as any).__mattpu2
+    const e = (globalThis as any).__batpu2
     const m = e.machine
     const words = Array.from(e.program.words as Uint16Array)
     const hash = () => [m.pc, m.regs.join(','), m.ram.join(','), m.visible.join(''), m.pending.join(''), m.charText(), m.numberText()].join('|')
@@ -95,7 +95,7 @@ for (const c of CASES) {
     await items.click()
     await expect(page.getByTestId('program-menu')).toContainText(`${c.menu} (mattbatwings)`)
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready')
-    const lint = await page.evaluate(() => (globalThis as any).__mattpu2.program.words.length)
+    const lint = await page.evaluate(() => (globalThis as any).__batpu2.program.words.length)
     expect(lint).toBeGreaterThan(0)
 
     const before = await fingerprint(page)
@@ -105,7 +105,7 @@ for (const c of CASES) {
       // Note when the program reads Right + A from port 255 (the port log
       // is too short to catch it in programs that draw a lot).
       await page.evaluate(() => {
-        const m = (globalThis as any).__mattpu2.machine
+        const m = (globalThis as any).__batpu2.machine
         const load = m.loadPort.bind(m)
         m.sawInput = false
         m.loadPort = (port: number) => {
@@ -117,7 +117,7 @@ for (const c of CASES) {
       await page.keyboard.press('Escape')
       await page.keyboard.down('d')
       await page.keyboard.down('k')
-      await expect.poll(() => page.evaluate(() => (globalThis as any).__mattpu2.machine.sawInput), { timeout: 10_000 }).toBe(true)
+      await expect.poll(() => page.evaluate(() => (globalThis as any).__batpu2.machine.sawInput), { timeout: 10_000 }).toBe(true)
       await page.keyboard.up('d')
       await page.keyboard.up('k')
     }
@@ -125,12 +125,12 @@ for (const c of CASES) {
     const status = await page.getByTestId('status').getAttribute('data-status')
     expect(['running', 'halted']).toContain(status)
     await expect(page.getByTestId('fault')).toHaveCount(0)
-    const fault = await page.evaluate(() => (globalThis as any).__mattpu2.machine.fault)
+    const fault = await page.evaluate(() => (globalThis as any).__batpu2.machine.fault)
     expect(fault).toBeNull()
     if (c.draws) expect(await fingerprint(page), 'the devices should change').not.toBe(before)
 
     if (c.interactive) {
-      await page.evaluate(() => (globalThis as any).__mattpu2.pause())
+      await page.evaluate(() => (globalThis as any).__batpu2.pause())
       const buttons = await reactingButtons(page)
       info.annotations.push({ type: 'reacts to', description: buttons.join(', ') })
       console.log(`${c.menu}: reacts to ${buttons.join(', ') || 'nothing'}`)

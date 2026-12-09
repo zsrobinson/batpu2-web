@@ -32,7 +32,7 @@ export function MinecraftPage() {
       <section className="max-w-prose">
         <H2 id="export">Export the program</H2>
         <p className="text-sm leading-relaxed">
-          MattPU2 writes a WorldEdit schematic of the CPU’s instruction memory, laid out block for block like mattbatwings’ own schematic.py: a
+          BatPU-2 Web writes a WorldEdit schematic of the CPU’s instruction memory, laid out block for block like mattbatwings’ own schematic.py: a
           repeater for each 1 bit and purple wool for each 0. Pasting it also resets the program counter, call stack, flags, data memory and
           registers.
         </p>

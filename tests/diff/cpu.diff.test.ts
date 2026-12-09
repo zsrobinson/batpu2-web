@@ -1,4 +1,4 @@
-// Differential tests: MattPU2's CPU against an independent Python interpreter
+// Differential tests: BatPU-2 Web's CPU against an independent Python interpreter
 // transcribed from Batpu2-VM (tests/reference/batpu_vm_ref.py), compared after
 // every instruction.
 

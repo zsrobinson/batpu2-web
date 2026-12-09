@@ -5,7 +5,7 @@
 // takes, conditions, ports, characters including ' ', pseudo-instructions,
 // all three comment characters, mixed case, tabs, CRLF), and can mutate a
 // program into one that may or may not assemble. It never writes the three
-// things MattPU2 rejects on purpose (see src/core/assembler.ts): a non-
+// things BatPU-2 Web rejects on purpose (see src/core/assembler.ts): a non-
 // instruction first word, a define of an instruction name, or more than 1024
 // instructions.
 
