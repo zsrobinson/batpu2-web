@@ -116,7 +116,7 @@ export function BaseToggle() {
 
 export function Section({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('flex min-h-0 flex-col gap-2', className)} aria-label={title}>
+    <section className={cn('flex shrink-0 flex-col gap-2', className)} aria-label={title}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium text-muted-foreground">{title}</h2>
         {aside}

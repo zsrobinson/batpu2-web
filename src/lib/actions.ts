@@ -8,6 +8,9 @@ import { decodeShare, encodeShare } from '@/core/share'
 import { type LoadedProgram, emulator } from './emulator'
 import { type Program, currentProgram, useApp } from './store'
 
+/** Speed for mattbatwings' programs: brisk, like his MCHPRS showcase. */
+const UPSTREAM_SPEED = 20_000
+
 export const UPSTREAM_EXAMPLES: { file: string; name: string; note: string }[] = [
   { file: 'helloworld', name: 'Hello world', note: 'Writes HELLOWORLD' },
   { file: 'dvd', name: 'DVD logo', note: 'A bouncing logo' },
@@ -212,6 +215,7 @@ export async function openUpstreamExample(file: string, name: string) {
     const existing = state.programs.find((p) => p.source === text)
     if (existing) state.openProgram(existing.id)
     else state.createProgram(`${name} (mattbatwings)`, text)
+    state.setSettings({ speed: UPSTREAM_SPEED })
     toast.success(`Opened ${name}`, { id, duration: 1800 })
     assembleAndLoad({ quiet: true })
   } catch (e) {
@@ -219,8 +223,9 @@ export async function openUpstreamExample(file: string, name: string) {
   }
 }
 
-export function openExample(name: string, source: string) {
+export function openExample(name: string, source: string, speed?: number) {
   const state = useApp.getState()
+  if (speed !== undefined) state.setSettings({ speed })
   const existing = state.programs.find((p) => p.source === source)
   if (existing) state.openProgram(existing.id)
   else state.createProgram(name, source)

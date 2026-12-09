@@ -131,7 +131,7 @@ export function ProgramMenu() {
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-72">
                 {EXAMPLES.map((ex) => (
-                  <DropdownMenuItem key={ex.id} onClick={() => openExample(ex.name, ex.source)} className="flex-col items-start gap-0">
+                  <DropdownMenuItem key={ex.id} onClick={() => openExample(ex.name, ex.source, ex.speed)} className="flex-col items-start gap-0">
                     <span>{ex.name}</span>
                     <span className="text-xs text-muted-foreground">{ex.description}</span>
                   </DropdownMenuItem>

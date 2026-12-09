@@ -197,7 +197,7 @@ function EmptyState() {
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {EXAMPLES.slice(0, 4).map((ex) => (
-          <Button key={ex.id} variant="outline" onClick={() => openExample(ex.name, ex.source)}>
+          <Button key={ex.id} variant="outline" onClick={() => openExample(ex.name, ex.source, ex.speed)}>
             {ex.name}
           </Button>
         ))}
