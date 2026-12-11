@@ -29,6 +29,8 @@ export interface Settings {
   follow: boolean
   speed: Speed
   faultPolicy: FaultPolicy
+  /** Buffer A, B, Select and Start until the program reads the controller. */
+  buttonLatch: boolean
   rngSeed: number | null
 }
 
@@ -39,6 +41,7 @@ const DEFAULT_SETTINGS: Settings = {
   follow: true,
   speed: 1000,
   faultPolicy: 'pause',
+  buttonLatch: true,
   rngSeed: null,
 }
 

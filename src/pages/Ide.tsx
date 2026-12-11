@@ -371,6 +371,7 @@ export function IdePage() {
   // Settings that the emulator follows.
   useEffect(() => emulator.setSpeed(settings.speed), [settings.speed])
   useEffect(() => emulator.setFaultPolicy(settings.faultPolicy), [settings.faultPolicy])
+  useEffect(() => emulator.setButtonLatch(settings.buttonLatch), [settings.buttonLatch])
   useEffect(() => emulator.setRngSeed(settings.rngSeed), [settings.rngSeed])
 
   const header = useMemo(

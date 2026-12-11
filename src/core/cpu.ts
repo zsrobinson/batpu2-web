@@ -2,12 +2,17 @@
 // flags, ports, the double-buffered screen with (0, 0) at the bottom left,
 // the character and number displays and the controller.
 //
+// One thing follows the Minecraft build instead of the VM: button presses can
+// be buffered until the program reads them (see setButtons). The VM only
+// reports what is held at the moment of the read, and setting `controller`
+// directly still behaves that way.
+//
 // Where the VM crashes (call stack overflow, RET with an empty stack, a bad
 // character code, a full character buffer) this CPU pauses at the faulting
 // instruction and explains, or with `faultPolicy = 'warn'` carries on the
 // way the hardware would and counts a warning.
 
-import { CHARSET, CHAR_COLUMNS, PORT_BASE, ROM_SIZE, SCREEN_SIZE, STACK_DEPTH } from './isa'
+import { CHARSET, CHAR_COLUMNS, LATCHED_BUTTONS, PORT_BASE, ROM_SIZE, SCREEN_SIZE, STACK_DEPTH } from './isa'
 
 export const StepResult = {
   Ok: 0,
@@ -72,8 +77,12 @@ export class Machine {
   numberSigned = false
   numberBlank = false
 
-  /** Controller byte (Start 128 … Left 1). */
+  /** Controller byte (Start 128 … Left 1): what port 255 reads for as long as it is set. */
   controller = 0
+  /** Button presses waiting for the next load from port 255, which reads and then clears them. */
+  controllerLatch = 0
+  /** The buttons down right now, as last given to setButtons. */
+  buttonsHeld = 0
   rng: () => number = mathRandomRng
 
   faultPolicy: FaultPolicy = 'pause'
@@ -120,6 +129,7 @@ export class Machine {
     this.number = 0
     this.numberSigned = false
     this.numberBlank = false
+    this.controllerLatch = 0
     this.fault = null
     this.warningCount = 0
     this.lastWarning = null
@@ -139,6 +149,29 @@ export class Machine {
     let s = ''
     for (const c of this.shownChars) s += c < CHARSET.length ? CHARSET[c] : ' '
     return s.padEnd(CHAR_COLUMNS, '_')
+  }
+
+  /**
+   * Tells the controller which buttons are down (Start 128 … Left 1).
+   *
+   * With `buffered` it behaves like the Minecraft build. The D-pad reads only
+   * while held. Pressing A, B, Select or Start sets a latch that the next load
+   * from port 255 reads and resets, however short the press was; holding one
+   * of them down does not press it again.
+   *
+   * Without it every button reads only while held, as in Batpu2-VM.
+   */
+  setButtons(held: number, buffered: boolean): void {
+    held &= 0xff
+    const pressed = held & ~this.buttonsHeld
+    this.buttonsHeld = held
+    if (buffered) {
+      this.controller = held & ~LATCHED_BUTTONS
+      this.controllerLatch |= pressed & LATCHED_BUTTONS
+    } else {
+      this.controller = held
+      this.controllerLatch = 0
+    }
   }
 
   private log(port: number, value: number, store: boolean): void {
@@ -162,7 +195,9 @@ export class Machine {
         v = this.rng() & 0xff
         break
       case 255:
-        v = this.controller & 0xff
+        v = (this.controller | this.controllerLatch) & 0xff
+        // The load is what resets the latches in the build.
+        this.controllerLatch = 0
         break
     }
     this.log(port, v, false)

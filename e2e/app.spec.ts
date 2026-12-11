@@ -56,22 +56,59 @@ test('controller keys reach port 255 when the editor is not focused', async ({ p
   await page.keyboard.up('w')
   await page.keyboard.press('ControlOrMeta+z')
   await leaveEditor(page)
+  // Note every value the program reads from port 255.
+  await page.evaluate(() => {
+    const m = (globalThis as any).__batpu2.machine
+    const load = m.loadPort.bind(m)
+    m.reads = [] as number[]
+    m.loadPort = (port: number) => {
+      const v = load(port)
+      if (port === 255 && !m.reads.includes(v)) m.reads.push(v)
+      return v
+    }
+  })
+  const reads = () => page.evaluate(() => (globalThis as any).__batpu2.machine.reads as number[])
+  const display = page.getByTestId('number-display')
   await page.keyboard.down('w')
   await page.keyboard.down('k')
-  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '40')
+  // Up reads while it is held. A is a button: one read sees the press and resets it, even though the key is still down.
+  await expect.poll(reads).toContain(40)
+  await expect(display).toHaveAttribute('data-text', '8')
   await expect(page.getByRole('button', { name: /^Up/ })).toHaveAttribute('aria-pressed', 'true')
   const log = page.getByTestId('port-log')
   await expect(log).toContainText('controller_input')
   await page.keyboard.up('w')
   await page.keyboard.up('k')
-  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '0')
+  await expect(display).toHaveAttribute('data-text', '0')
   // The on-screen buttons press it too.
   const start = page.getByRole('button', { name: /^Start/ })
   await start.hover()
   await page.mouse.down()
-  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '128')
+  await expect.poll(reads).toContain(128)
+  await expect(display).toHaveAttribute('data-text', '0')
   await page.mouse.up()
-  await expect(page.getByTestId('number-display')).toHaveAttribute('data-text', '0')
+
+  // A press made while paused waits for the program, and the button shows it.
+  await page.getByTestId('run').click()
+  await expect(status(page)).toHaveAttribute('data-status', 'paused')
+  await page.keyboard.press('j')
+  const b = page.getByRole('button', { name: 'B (J)' })
+  await expect(b).toHaveAttribute('data-waiting', 'true')
+  await page.evaluate(() => ((globalThis as any).__batpu2.machine.reads.length = 0))
+  await page.getByTestId('run').click()
+  await expect.poll(reads).toContain(16)
+  await expect(b).not.toHaveAttribute('data-waiting')
+
+  // With buffering off every button reads only while held, as in Batpu2-VM.
+  await page.getByTestId('settings').click()
+  const buffer = page.getByRole('switch', { name: /Buffer button presses/ })
+  await buffer.click()
+  await page.keyboard.press('Escape')
+  await expect(buffer).toBeHidden()
+  await page.keyboard.down('k')
+  await expect(display).toHaveAttribute('data-text', '32')
+  await page.keyboard.up('k')
+  await expect(display).toHaveAttribute('data-text', '0')
 })
 
 test('shows errors inline and in the problems list', async ({ page }) => {
