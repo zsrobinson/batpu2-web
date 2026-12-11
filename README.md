@@ -16,6 +16,7 @@ It runs at https://batpu2.zsrobinson.com. BatPU-2 Web is a fan-made tool and isn
   - Reports every error with its line and columns
 - **CPU**
   - Follows Batpu2-VM's semantics: flags, ports, the double-buffered screen with (0, 0) at the bottom left, the displays and the controller
+  - Buffers A, B, Select and Start the way the Minecraft build's latches do: a press stays on until the program reads port 255. The D-pad reads only while held, like the build's pressure plates. A run setting turns the buffering off to match Batpu2-VM
   - Runs from 0.1 to 100,000 instructions per second or as fast as the browser can, with presets that imitate the real hardware
   - Where the VM crashes (call stack overflow, RET on an empty stack, a bad character code, a full character buffer), it pauses and explains
 - **Debugging**

@@ -287,6 +287,16 @@ export function SettingsPopover({ withSpeed = false }: { withSpeed?: boolean }) 
               onCheckedChange={(v) => setSettings({ faultPolicy: v ? 'pause' : 'warn' })}
             />
           </div>
+          <div className="flex items-start justify-between gap-3">
+            <Label htmlFor="set-latch" className="flex flex-col items-start gap-0.5">
+              Buffer button presses
+              <span className="text-xs font-normal text-muted-foreground">
+                A, B, Select and Start stay pressed until the program reads the controller, as on the real CPU. Off: only while held, as in
+                Batpu2-VM.
+              </span>
+            </Label>
+            <Switch id="set-latch" checked={settings.buttonLatch} onCheckedChange={(v) => setSettings({ buttonLatch: v })} />
+          </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="set-seed" className="flex flex-col items-start gap-0.5">
               Random seed

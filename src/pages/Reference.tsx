@@ -227,11 +227,12 @@ export function ReferencePage() {
       <section>
         <H2 id="controller">Controller and keys</H2>
         <Table
-          head={['Button', 'Bit', 'Value', 'Keys']}
+          head={['Button', 'Bit', 'Value', 'Reads as 1', 'Keys']}
           rows={CONTROLLER.map((b, i) => [
             b.label,
             mono(7 - i),
             mono(b.bit),
+            b.latched ? 'From a press until the next read' : 'While held',
             <span key="k" className="flex flex-wrap gap-1">
               {b.keys.map((k) => (
                 <Kbd key={k}>{k}</Kbd>
@@ -242,6 +243,12 @@ export function ReferencePage() {
         <p className="mt-3 max-w-prose text-sm text-muted-foreground">
           Keys reach the controller when the editor doesn’t have focus. Press Escape, or click the screen, to leave the editor. W A S D, T, Y, J and
           K are the keys Batpu2-VM uses.
+        </p>
+        <p className="mt-3 max-w-prose text-sm text-muted-foreground">
+          On the real CPU the D-pad is four pressure plates wired straight to port 255, so a direction reads as 1 only while you stand on it. A, B,
+          Select and Start are buttons, and a button press is much shorter than an instruction, so each one sets a latch that stays on until the
+          program loads from port 255; that load resets all four. Holding a button down counts as one press. To have every button read only
+          while held, as in Batpu2-VM, turn off Buffer button presses in the run settings.
         </p>
       </section>
       <section>

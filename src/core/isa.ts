@@ -90,18 +90,28 @@ export interface ControllerButton {
   codes: string[]
   /** Short key names for the UI. */
   keys: string[]
+  /**
+   * In the Minecraft build A, B, Select and Start are stone buttons, each
+   * wired through an SR latch: a press reads as 1 until the next load from
+   * port 255, which resets the latches. The D-pad is four pressure plates
+   * wired straight to the port, so it reads only while it is held.
+   */
+  latched: boolean
 }
 
 export const CONTROLLER: readonly ControllerButton[] = [
-  { id: 'start', label: 'Start', bit: 128, codes: ['KeyY', 'Enter'], keys: ['Y', 'Enter'] },
-  { id: 'select', label: 'Select', bit: 64, codes: ['KeyT', 'ShiftLeft', 'ShiftRight'], keys: ['T', 'Shift'] },
-  { id: 'a', label: 'A', bit: 32, codes: ['KeyK'], keys: ['K'] },
-  { id: 'b', label: 'B', bit: 16, codes: ['KeyJ'], keys: ['J'] },
-  { id: 'up', label: 'Up', bit: 8, codes: ['KeyW', 'ArrowUp'], keys: ['W', '↑'] },
-  { id: 'right', label: 'Right', bit: 4, codes: ['KeyD', 'ArrowRight'], keys: ['D', '→'] },
-  { id: 'down', label: 'Down', bit: 2, codes: ['KeyS', 'ArrowDown'], keys: ['S', '↓'] },
-  { id: 'left', label: 'Left', bit: 1, codes: ['KeyA', 'ArrowLeft'], keys: ['A', '←'] },
+  { id: 'start', label: 'Start', bit: 128, codes: ['KeyY', 'Enter'], keys: ['Y', 'Enter'], latched: true },
+  { id: 'select', label: 'Select', bit: 64, codes: ['KeyT', 'ShiftLeft', 'ShiftRight'], keys: ['T', 'Shift'], latched: true },
+  { id: 'a', label: 'A', bit: 32, codes: ['KeyK'], keys: ['K'], latched: true },
+  { id: 'b', label: 'B', bit: 16, codes: ['KeyJ'], keys: ['J'], latched: true },
+  { id: 'up', label: 'Up', bit: 8, codes: ['KeyW', 'ArrowUp'], keys: ['W', '↑'], latched: false },
+  { id: 'right', label: 'Right', bit: 4, codes: ['KeyD', 'ArrowRight'], keys: ['D', '→'], latched: false },
+  { id: 'down', label: 'Down', bit: 2, codes: ['KeyS', 'ArrowDown'], keys: ['S', '↓'], latched: false },
+  { id: 'left', label: 'Left', bit: 1, codes: ['KeyA', 'ArrowLeft'], keys: ['A', '←'], latched: false },
 ]
+
+/** The controller bits behind a latch in the Minecraft build (A, B, Select and Start). */
+export const LATCHED_BUTTONS = CONTROLLER.reduce((bits, b) => (b.latched ? bits | b.bit : bits), 0)
 
 export type OperandKind = 'reg' | 'imm' | 'addr' | 'cond' | 'offset'
 export interface OperandSpec {

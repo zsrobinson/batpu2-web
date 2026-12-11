@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assemble } from '../../src/core/assembler'
 import { Machine, StepResult, seededRng } from '../../src/core/cpu'
+import { LATCHED_BUTTONS } from '../../src/core/isa'
 
 /** Assembles and loads a program. */
 function machine(source: string): Machine {
@@ -372,6 +373,78 @@ describe('controller and RNG', () => {
     m.controller = 128 | 8 | 1
     run(m)
     expect(m.regs[2]).toBe(137)
+  })
+
+  // Three reads of port 255 into r2, r3 and r4.
+  const READS = 'ldi r1 controller_input\nlod r1 r2\nlod r1 r3\nlod r1 r4\nhlt'
+  const START = 128
+  const A = 32
+  const UP = 8
+
+  it('latches A, B, Select and Start but not the D-pad', () => {
+    expect(LATCHED_BUTTONS).toBe(128 | 64 | 32 | 16)
+    const m = machine(READS)
+    m.setButtons(255, true)
+    m.setButtons(0, true)
+    expect(m.controller).toBe(0)
+    expect(m.controllerLatch).toBe(LATCHED_BUTTONS)
+  })
+
+  it('keeps a short button press until the program reads port 255', () => {
+    const m = machine(READS)
+    // A is pressed and let go before the first read; Up stays held.
+    m.setButtons(A | UP, true)
+    m.setButtons(UP, true)
+    run(m)
+    expect(m.regs[2]).toBe(A | UP)
+    // The read reset the latch, so A is gone; Up is still held.
+    expect(m.regs[3]).toBe(UP)
+    expect(m.regs[4]).toBe(UP)
+    expect(m.controllerLatch).toBe(0)
+  })
+
+  it('counts a held button as one press', () => {
+    const m = machine(READS)
+    m.setButtons(START, true)
+    m.step()
+    m.step()
+    expect(m.regs[2]).toBe(START)
+    // Still held, and the keyboard repeating the same state changes nothing.
+    m.setButtons(START, true)
+    m.step()
+    expect(m.regs[3]).toBe(0)
+    // Letting go and pressing again is a new press.
+    m.setButtons(0, true)
+    m.setButtons(START, true)
+    m.step()
+    expect(m.regs[4]).toBe(START)
+  })
+
+  it('reads every button only while held when presses are not buffered', () => {
+    const m = machine(READS)
+    m.setButtons(A | UP, false)
+    m.step()
+    m.step()
+    expect(m.regs[2]).toBe(A | UP)
+    m.step()
+    expect(m.regs[3]).toBe(A | UP)
+    m.setButtons(0, false)
+    m.step()
+    expect(m.regs[4]).toBe(0)
+  })
+
+  it('drops waiting presses when buffering is turned off or the machine resets', () => {
+    const m = machine(READS)
+    m.setButtons(A, true)
+    m.setButtons(0, true)
+    expect(m.controllerLatch).toBe(A)
+    m.setButtons(0, false)
+    expect(m.controllerLatch).toBe(0)
+    m.setButtons(A, true)
+    m.setButtons(0, true)
+    m.reset()
+    run(m)
+    expect(m.regs[2]).toBe(0)
   })
 
   it('reads random bytes, reproducibly with a seed', () => {

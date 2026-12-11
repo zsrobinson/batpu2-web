@@ -45,6 +45,8 @@ class Emulator {
   /** Bumped on every change the UI should show. */
   version = 0
   rngSeed: number | null = null
+  /** Buffer A, B, Select and Start until the program reads them, like the Minecraft build. */
+  buttonLatch = true
   message = ''
 
   /** Register and RAM values before the last step or UI refresh, for change highlights. */
@@ -89,6 +91,13 @@ class Emulator {
 
   setFaultPolicy(p: FaultPolicy) {
     this.machine.faultPolicy = p
+  }
+
+  setButtonLatch(on: boolean) {
+    if (on === this.buttonLatch) return
+    this.buttonLatch = on
+    this.updateController()
+    this.emit()
   }
 
   setRngSeed(seed: number | null) {
@@ -205,14 +214,17 @@ class Emulator {
     this.run()
   }
 
-  /** The controller byte from held keys and touches. */
+  /** Hands the held keys and touches to the machine's controller. */
   private updateController() {
     let bits = this.keyBits
     for (const b of this.touchBits.values()) bits |= b
-    if (bits !== this.machine.controller) {
-      this.machine.controller = bits
-      this.emit()
-    }
+    const m = this.machine
+    const before = m.buttonsHeld | (m.controllerLatch << 8)
+    m.setButtons(bits, this.buttonLatch)
+    // Nothing will read a press made with no program loaded or after HLT
+    // (running again resets), so don't leave it waiting.
+    if (!this.program || m.halted) m.controllerLatch = 0
+    if ((m.buttonsHeld | (m.controllerLatch << 8)) !== before) this.emit()
   }
 
   setKey(code: string, down: boolean): boolean {

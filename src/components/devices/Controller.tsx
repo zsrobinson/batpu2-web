@@ -3,7 +3,8 @@
 // Start, and B and A on a light panel. Multi-touch: each finger presses
 // whatever button it is over and can slide between buttons (a thumb rolling
 // across the D-pad). Buttons light up in the lamp colour while held from the
-// keyboard or a touch.
+// keyboard or a touch. With presses buffered, A, B, Select and Start stay dimly
+// lit after they are let go until the program reads the controller.
 
 import { useCallback, useRef } from 'react'
 import { CONTROLLER } from '@/core/isa'
@@ -19,27 +20,32 @@ function keysHint(id: string) {
 
 /** Lit like a lamp while pressed. */
 const PRESSED = 'bg-[#f8d5a2] text-[#3a1d06] shadow-[0_0_14px_-2px_#f8d5a2]'
+/** Let go, but the press is still waiting to be read. */
+const WAITING = 'bg-[#8a7355] text-[#3a1d06]'
 
 interface PadButtonProps {
   id: string
   pressed: boolean
+  waiting?: boolean
   className?: string
   children?: React.ReactNode
 }
 
-function PadButton({ id, pressed, className, children }: PadButtonProps) {
+function PadButton({ id, pressed, waiting = false, className, children }: PadButtonProps) {
   const b = BIT[id]
   return (
     <button
       type="button"
       data-bit={b.bit}
+      data-waiting={waiting || undefined}
       aria-label={`${b.label} (${keysHint(id)})`}
-      aria-pressed={pressed}
+      aria-pressed={pressed || waiting}
       title={`${b.label}: ${keysHint(id)}`}
       className={cn(
         'flex touch-none items-center justify-center select-none outline-none transition-[background-color,box-shadow] duration-75',
         'focus-visible:ring-3 focus-visible:ring-[#f2c48c]/70',
         className,
+        waiting && WAITING,
         pressed && PRESSED,
       )}
       onKeyDown={(e) => {
@@ -75,9 +81,11 @@ function Arrow({ dir }: { dir: 'up' | 'down' | 'left' | 'right' }) {
 
 export function Controller({ className, size = 'md' }: { className?: string; size?: 'md' | 'lg' }) {
   useEmulator()
-  const bits = emulator.machine.controller
+  const held = emulator.machine.buttonsHeld
+  const latched = emulator.machine.controllerLatch & ~held
   const root = useRef<HTMLDivElement>(null)
-  const is = (id: string) => (bits & BIT[id].bit) !== 0
+  const is = (id: string) => (held & BIT[id].bit) !== 0
+  const waits = (id: string) => (latched & BIT[id].bit) !== 0
 
   const bitAt = useCallback((x: number, y: number) => {
     const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-bit]')
@@ -147,18 +155,18 @@ export function Controller({ className, size = 'md' }: { className?: string; siz
               <span className="w-8 text-center sm:w-10">Start</span>
             </div>
             <div className="flex gap-2 rounded-[6px] bg-[#c9c9c9]/90 p-1">
-              <PadButton id="select" pressed={is('select')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
-              <PadButton id="start" pressed={is('start')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
+              <PadButton id="select" pressed={is('select')} waiting={waits('select')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
+              <PadButton id="start" pressed={is('start')} waiting={waits('start')} className="relative h-3.5 w-8 rounded-full bg-[#202020] after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] sm:w-10" />
             </div>
           </div>
           <div className="flex shrink-0 flex-col items-center gap-1">
             <div className="flex gap-2 rounded-[6px] bg-[#e4e4e4] p-1 sm:gap-2.5 sm:p-2">
               <div className="flex flex-col items-center gap-0.5">
-                <PadButton id="b" pressed={is('b')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
+                <PadButton id="b" pressed={is('b')} waiting={waits('b')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
                 <span className="text-[10px] font-bold text-[#2b2b2b]">B</span>
               </div>
               <div className="flex flex-col items-center gap-0.5">
-                <PadButton id="a" pressed={is('a')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
+                <PadButton id="a" pressed={is('a')} waiting={waits('a')} className={cn(round, 'rounded-full bg-[#1c1c1c]')} />
                 <span className="text-[10px] font-bold text-[#2b2b2b]">A</span>
               </div>
             </div>
