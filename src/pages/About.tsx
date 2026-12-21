@@ -56,6 +56,10 @@ export function AboutPage() {
           Programs are saved in this browser’s local storage and never sent anywhere. A share link carries the whole program, compressed, in the
           part of the address after the #, which browsers don’t send to the server.
         </p>
+        <p className="mt-3">
+          The site counts visits: which pages are opened and where on them people click. The counting uses no cookies, stores nothing in this
+          browser, and sends no program, share link or other text from the page.
+        </p>
       </section>
     </Page>
   )
