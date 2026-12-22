@@ -57,8 +57,9 @@ export function AboutPage() {
           part of the address after the #, which browsers don’t send to the server.
         </p>
         <p className="mt-3">
-          The site counts visits: which pages are opened and where on them people click. The counting uses no cookies, stores nothing in this
-          browser, and sends no program, share link or other text from the page.
+          PostHog counts visits for this site, without cookies and without saving anything in this browser. The counts cover things like which
+          pages are opened, where people click and what kind of browser they use, never your programs, your share links or what you type. To count
+          you once a day, PostHog turns your IP address and browser details into an ID that changes every day. It doesn’t keep the address.
         </p>
       </section>
     </Page>
