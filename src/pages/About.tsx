@@ -56,6 +56,11 @@ export function AboutPage() {
           Programs are saved in this browser’s local storage and never sent anywhere. A share link carries the whole program, compressed, in the
           part of the address after the #, which browsers don’t send to the server.
         </p>
+        <p className="mt-3">
+          PostHog counts visits for this site, without cookies and without saving anything in this browser. The counts cover things like which
+          pages are opened, where people click and what kind of browser they use, never your programs, your share links or what you type. To count
+          you once a day, PostHog turns your IP address and browser details into an ID that changes every day. It doesn’t keep the address.
+        </p>
       </section>
     </Page>
   )
